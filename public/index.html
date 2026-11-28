@@ -2473,6 +2473,59 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
         }).join('');
         if (latestTabList) latestTabList.innerHTML = latestHtml;
         if (updateTabList) updateTabList.innerHTML = latestHtml;
+
+        // Sync Main News carousel (.af-banner-carousel-1) with newest Supabase articles by date
+        var mainCarousel = document.querySelector('.af-banner-carousel-1');
+        if (mainCarousel) {
+          if (window.jQuery && window.jQuery(mainCarousel).hasClass('slick-initialized')) {
+            window.jQuery(mainCarousel).slick('unslick');
+          }
+          var navCtrl = document.querySelector('.af-main-navcontrols');
+          if (navCtrl) navCtrl.innerHTML = '';
+          mainCarousel.innerHTML = sbRows.slice(0, 5).map(function (r) {
+            var href = '/' + r.slug + '/';
+            var titleSafe = r.title.replace(/</g, '&lt;');
+            var catSlug = r.category_slug || 'nasional';
+            var catLabel = (r.category || 'Nasional').replace(/</g, '&lt;');
+            var authorSafe = (r.author || 'Redaksi').replace(/</g, '&lt;');
+            var dateStr = new Date(r.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+            var imgTag = r.image_url
+              ? '<img width="590" height="410" src="' + r.image_url + '" class="attachment-morenews-medium size-morenews-medium wp-post-image" alt="" style="width:100%;height:100%;object-fit:cover;" />'
+              : '';
+            return (
+              '<div class="slick-item">' +
+                '<div class="pos-rel read-single color-pad clearfix af-cat-widget-carousel grid-design-texts-over-image has-post-image">' +
+                  '<div class="read-img pos-rel read-bg-img">' +
+                    '<a class="aft-post-image-link" href="' + href + '"></a>' +
+                    imgTag +
+                  '</div>' +
+                  '<div class="pad read-details color-tp-pad">' +
+                    '<div class="read-categories categories-inside-image">' +
+                      '<ul class="cat-links"><li class="meta-category"><a class="morenews-categories category-color-1" href="/category/' + catSlug + '/">' + catLabel + '</a></li></ul>' +
+                    '</div>' +
+                    '<div class="read-title"><h3><a href="' + href + '">' + titleSafe + '</a></h3></div>' +
+                    '<div class="post-item-metadata entry-meta author-links">' +
+                      '<span class="item-metadata posts-author byline"><i class="far fa-user-circle"></i> <a>' + authorSafe + '</a></span>' +
+                      '<span class="item-metadata posts-date"><i class="far fa-clock" aria-hidden="true"></i> ' + dateStr + '</span>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+          if (window.jQuery && window.jQuery.fn && window.jQuery.fn.slick) {
+            window.jQuery(mainCarousel).slick({
+              slidesToShow: 1,
+              slidesToScroll: 1,
+              autoplay: true,
+              autoplaySpeed: 6000,
+              infinite: true,
+              prevArrow: '<span class="slide-icon slide-prev icon-left fas fa-angle-left"></span>',
+              nextArrow: '<span class="slide-icon slide-next icon-right fas fa-angle-right"></span>',
+              appendArrows: '.af-main-navcontrols'
+            });
+          }
+        }
       }
 
       // Sync Recent Posts sidebar with Supabase articles
