@@ -2355,7 +2355,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
-<script src="/assets/supabase-config.js"></script>
+<script src="/assets/supabase-config.js?v=2"></script>
 <script id="suara-rakyat-router-js">
 (async function () {
   var path = window.location.pathname || '/';
@@ -2378,9 +2378,11 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
         .eq('published', true)
         .order('created_at', { ascending: false });
       var sbRows = (sbRes.data || []);
+      var activeSlugs = {};
       for (var i = sbRows.length - 1; i >= 0; i--) {
         var row = sbRows[i];
         var postHref = '/' + row.slug + '/';
+        activeSlugs[postHref] = true;
         sbArticlesMap[postHref] = row;
         var art = document.createElement('article');
         art.id = 'post-sb-' + row.id;
@@ -2405,6 +2407,24 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
           '</div>';
         mainEl.insertBefore(art, mainEl.firstChild);
       }
+
+      // Sync Recent Posts sidebar with Supabase articles
+      var recentList = document.querySelector('.wp-block-latest-posts__list');
+      if (recentList && sbRows.length > 0) {
+        recentList.innerHTML = sbRows.slice(0, 5).map(function (r) {
+          return '<li><a class="wp-block-latest-posts__post-title" href="/' + r.slug + '/">' + r.title.replace(/</g, '&lt;') + '</a></li>';
+        }).join('');
+      }
+
+      // Hide hardcoded items in Breaking News / Hero / Berita Lainnya if deleted from Supabase
+      document.querySelectorAll('.banner-exclusive-posts-wrapper a[href], .aft-main-banner-part a[href], .aft-featured-category-section a[href]').forEach(function (a) {
+        var href = a.getAttribute('href') || '';
+        if (href.indexOf('/') === 0 && href !== '/' && href.indexOf('/category/') !== 0 && href.indexOf('/author/') !== 0 && href.indexOf('/2026/') !== 0 && !activeSlugs[href]) {
+          var card = a.closest('.slick-slide, .col-4, .read-single, li');
+          if (card) card.style.display = 'none';
+          else a.style.display = 'none';
+        }
+      });
     } catch (e) {
       // Fail silently if Supabase is unreachable
     }

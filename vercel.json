@@ -13,7 +13,16 @@
   ],
   "headers": [
     {
-      "source": "/(assets|wp-content|wp-includes|cdn-reach)/(.*)",
+      "source": "/assets/supabase-config.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(wp-content|wp-includes|cdn-reach)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
