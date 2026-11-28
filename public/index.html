@@ -2441,6 +2441,40 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
         mainEl.insertBefore(art, mainEl.firstChild);
       }
 
+      // Sync Latest & Update tabs with newest Supabase articles by date
+      var latestTabList = document.querySelector('#aft-main-banner-latest-trending-popular-recent ul.article-tabbed-list');
+      var updateTabList = document.querySelector('#aft-main-banner-latest-trending-popular-update ul.article-tabbed-list');
+      if (sbRows.length > 0) {
+        var latestHtml = sbRows.slice(0, 4).map(function (r) {
+          var href = '/' + r.slug + '/';
+          var titleSafe = r.title.replace(/</g, '&lt;');
+          var dateStr = new Date(r.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+          var imgTag = r.image_url
+            ? '<img width="150" height="150" src="' + r.image_url + '" class="attachment-thumbnail size-thumbnail wp-post-image" alt="" style="width:100%;height:100%;object-fit:cover;" />'
+            : '';
+          return (
+            '<li class="aft-trending-posts list-part af-sec-post">' +
+              '<div class="af-double-column list-style clearfix aft-list-show-image has-post-image">' +
+                '<div class="read-single color-pad">' +
+                  '<div class="col-3 float-l pos-rel read-img read-bg-img">' +
+                    '<a class="aft-post-image-link" href="' + href + '">' + titleSafe + '</a>' +
+                    imgTag +
+                  '</div>' +
+                  '<div class="col-66 float-l pad read-details color-tp-pad">' +
+                    '<div class="read-title"><h3><a href="' + href + '">' + titleSafe + '</a></h3></div>' +
+                    '<div class="post-item-metadata entry-meta author-links">' +
+                      '<span class="item-metadata posts-date"><i class="far fa-clock" aria-hidden="true"></i> ' + dateStr + '</span>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</li>'
+          );
+        }).join('');
+        if (latestTabList) latestTabList.innerHTML = latestHtml;
+        if (updateTabList) updateTabList.innerHTML = latestHtml;
+      }
+
       // Sync Recent Posts sidebar with Supabase articles
       var recentList = document.querySelector('.wp-block-latest-posts__list');
       if (recentList && sbRows.length > 0) {
