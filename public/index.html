@@ -2388,6 +2388,13 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
   var params = new URLSearchParams(window.location.search || '');
   var searchQuery = (params.get('s') || '').trim();
 
+  // Immediately hide homepage-only sections (Main News/Trending, Featured News, Berita Lainnya, Pagination) on subpages
+  if (path !== '/' || searchQuery) {
+    document.querySelectorAll('.aft-main-banner-part, .aft-frontpage-feature-section-wrapper, .above-footer-widget-section, .morenews-pagination').forEach(function (el) {
+      el.style.display = 'none';
+    });
+  }
+
   // Load published articles from Supabase (if configured) and prepend to #main
   var mainEl = document.getElementById('main');
   var cfg = window.SUARA_RAKYAT_SUPABASE || {};
@@ -2442,11 +2449,11 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
         }).join('');
       }
 
-      // Hide hardcoded items in Breaking News / Hero / Berita Lainnya if deleted from Supabase
-      document.querySelectorAll('.banner-exclusive-posts-wrapper a[href], .aft-main-banner-part a[href], .aft-featured-category-section a[href]').forEach(function (a) {
+      // Hide hardcoded items in Breaking News / Hero / Featured / Berita Lainnya if deleted from Supabase
+      document.querySelectorAll('.banner-exclusive-posts-wrapper a[href], .aft-main-banner-part a[href], .aft-frontpage-feature-section-wrapper a[href], .above-footer-widget-section a[href]').forEach(function (a) {
         var href = a.getAttribute('href') || '';
         if (href.indexOf('/') === 0 && href !== '/' && href.indexOf('/category/') !== 0 && href.indexOf('/author/') !== 0 && href.indexOf('/2026/') !== 0 && !activeSlugs[href]) {
-          var card = a.closest('.slick-slide, .col-4, .read-single, li');
+          var card = a.closest('.slick-slide, .af-sec-post, .col-4, .read-single, li');
           if (card) card.style.display = 'none';
           else a.style.display = 'none';
         }
@@ -2472,11 +2479,6 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
   if (path === '/' && !searchQuery) {
     return;
   }
-
-  // Hide homepage-only hero/bottom-grid sections on subpages (keep Breaking News visible)
-  document.querySelectorAll('.aft-main-banner-part, .aft-blocks.aft-featured-category-section, .morenews-pagination').forEach(function (el) {
-    el.style.display = 'none';
-  });
 
   var articles = mainEl ? Array.from(mainEl.querySelectorAll('article.latest-posts-list')) : [];
 
@@ -2617,6 +2619,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
       '<div style="margin-bottom:16px;color:#777777;font-size:13px;">' + (sbRow.author || 'Redaksi').replace(/</g, '&lt;') + ' &bull; ' + sbDate + '</div>' +
       (sbRow.image_url ? '<div style="margin-bottom:18px;"><img src="' + sbRow.image_url + '" alt="" style="width:100%;max-height:420px;object-fit:cover;"></div>' : '') +
       '<div style="color:#343A46;font-size:15px;line-height:1.8;">' + sbBody + '</div>';
+    document.title = sbRow.title + ' — Media Rakyat Bersuara';
     mainEl.appendChild(sbDetail);
   } else if (targetCard) {
     var titleEl = targetCard.querySelector('.read-title h3, .read-title h4, .entry-title');
