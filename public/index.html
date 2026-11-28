@@ -541,6 +541,31 @@ body.custom-background { background-color: #F7F5EF; }
     .header-right-group .offcanvas-navigaiton {
       order: 2;
     }
+    #main-navigation-bar {
+      position: relative !important;
+    }
+    #main-navigation-bar .container-wrapper,
+    #main-navigation-bar .bottom-bar-flex,
+    .header-right-group,
+    .header-right-group .offcanvas-navigaiton,
+    .header-right-group .af-bottom-head-nav,
+    .header-right-group .navigation-container,
+    .header-right-group .main-navigation,
+    .header-right-group .main-navigation .menu {
+      position: static !important;
+    }
+    .main-navigation .menu .menu-mobile {
+      position: absolute !important;
+      top: 100% !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      max-height: 75vh !important;
+      overflow-y: auto !important;
+      background-color: #FFFFFF !important;
+      box-shadow: 0 8px 24px rgba(17, 30, 60, 0.18) !important;
+      z-index: 99999 !important;
+    }
   }
 </style>
 </head>
