@@ -167,14 +167,18 @@
     <div id="status-box" class="alert hidden"></div>
 
     <section id="auth-section" class="card hidden" style="max-width: 460px; margin: 32px auto;">
-      <h2>Masuk Admin Redaksi</h2>
+      <h2 id="auth-title">Masuk Admin Redaksi</h2>
       <form id="login-form">
         <label for="login-email">Email</label>
         <input id="login-email" type="email" required placeholder="redaksi@mediarakyatbersuara.my.id" />
         <label for="login-password">Password</label>
-        <input id="login-password" type="password" required placeholder="••••••••" />
-        <button class="btn" type="submit" style="width: 100%;">Masuk</button>
+        <input id="login-password" type="password" required minlength="6" placeholder="Minimal 6 karakter" />
+        <button class="btn" type="submit" id="auth-submit-btn" style="width: 100%;">Masuk</button>
       </form>
+      <div style="margin-top: 14px; text-align: center; font-size: 13px; color: var(--muted);">
+        <span id="auth-toggle-text">Belum punya akun admin?</span>
+        <a href="#" id="auth-toggle-link" style="color: var(--navy); font-weight: 600;">Daftar di sini</a>
+      </div>
     </section>
 
     <section id="dashboard-section" class="grid-2 hidden">
@@ -282,10 +286,31 @@
         }
       }
 
+      var isSignUpMode = false;
+      document.getElementById('auth-toggle-link').addEventListener('click', function (e) {
+        e.preventDefault();
+        isSignUpMode = !isSignUpMode;
+        document.getElementById('auth-title').textContent = isSignUpMode ? 'Daftar Akun Admin' : 'Masuk Admin Redaksi';
+        document.getElementById('auth-submit-btn').textContent = isSignUpMode ? 'Daftar' : 'Masuk';
+        document.getElementById('auth-toggle-text').textContent = isSignUpMode ? 'Sudah punya akun?' : 'Belum punya akun admin?';
+        this.textContent = isSignUpMode ? 'Masuk di sini' : 'Daftar di sini';
+      });
+
       document.getElementById('login-form').addEventListener('submit', async function (e) {
         e.preventDefault();
         var email = document.getElementById('login-email').value.trim();
         var password = document.getElementById('login-password').value;
+        if (isSignUpMode) {
+          var sres = await client.auth.signUp({ email: email, password: password });
+          if (sres.error) return showStatus('Pendaftaran gagal: ' + sres.error.message, 'error');
+          if (sres.data && sres.data.session) {
+            statusBox.classList.add('hidden');
+            checkSession();
+          } else {
+            showStatus('Akun terdaftar! Silakan cek email untuk konfirmasi atau langsung login.', 'success');
+          }
+          return;
+        }
         var res = await client.auth.signInWithPassword({ email: email, password: password });
         if (res.error) return showStatus('Login gagal: ' + res.error.message, 'error');
         statusBox.classList.add('hidden');
