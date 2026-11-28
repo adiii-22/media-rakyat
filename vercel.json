@@ -7,7 +7,7 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/((?!assets/|wp-content/|wp-includes/|cdn-reach/|favicon\\.ico).*)",
+      "source": "/((?!admin(?:/|$)|assets/|wp-content/|wp-includes/|cdn-reach/|favicon\\.ico).*)",
       "destination": "/index.html"
     }
   ],
