@@ -2358,7 +2358,8 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
 <script src="/assets/supabase-config.js?v=2"></script>
 <script id="suara-rakyat-router-js">
 (async function () {
-  var path = window.location.pathname || '/';
+  var rawPath = window.location.pathname || '/';
+  var path = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '') + '/';
   var params = new URLSearchParams(window.location.search || '');
   var searchQuery = (params.get('s') || '').trim();
 
