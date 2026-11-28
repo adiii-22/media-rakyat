@@ -4,10 +4,17 @@
   "installCommand": "echo skip",
   "buildCommand": "",
   "outputDirectory": "public",
-  "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/((?!admin(?:/|$)|assets/|wp-content/|wp-includes/|cdn-reach/|favicon\\.ico).*)",
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/:path*",
       "destination": "/index.html"
     }
   ],

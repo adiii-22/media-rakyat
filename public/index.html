@@ -2178,10 +2178,19 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
 <script src="/assets/supabase-config.js?v=2"></script>
 <script id="suara-rakyat-router-js">
 (async function () {
-  var rawPath = window.location.pathname || '/';
-  var path = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '') + '/';
   var params = new URLSearchParams(window.location.search || '');
+  var rawPath = (params.get('p') || window.location.pathname || '/').trim();
+  var beritaSlug = (params.get('berita') || '').trim();
+  var path = beritaSlug
+    ? '/' + beritaSlug.replace(/^\/+|\/+$/g, '') + '/'
+    : (rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '') + '/');
   var searchQuery = (params.get('s') || '').trim();
+
+  // Rewrite /category/ and /2026/ links to /?p=... so Vercel never returns 404 on static subpaths
+  document.querySelectorAll('a[href^="/category/"], a[href^="/2026/"]').forEach(function (a) {
+    var h = a.getAttribute('href');
+    if (h) a.setAttribute('href', '/?p=' + encodeURIComponent(h));
+  });
 
   // Immediately hide homepage-only sections (Main News/Trending, Featured News, Berita Lainnya, Pagination) on subpages
   if (path !== '/' || searchQuery) {
@@ -2210,9 +2219,11 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
       var archiveWrap = mainEl.querySelector('.aft-archive-wrapper') || mainEl;
       for (var i = sbRows.length - 1; i >= 0; i--) {
         var row = sbRows[i];
-        var postHref = '/' + row.slug + '/';
+        var slugPath = '/' + row.slug + '/';
+        var postHref = '/?berita=' + encodeURIComponent(row.slug);
+        activeSlugs[slugPath] = true;
         activeSlugs[postHref] = true;
-        sbArticlesMap[postHref] = row;
+        sbArticlesMap[slugPath] = row;
         var art = document.createElement('article');
         art.id = 'post-sb-' + row.id;
         art.className = 'latest-posts-list col-1 float-l pad archive-layout-list archive-image-left post type-post status-publish format-standard hentry category-' + (row.category_slug || 'nasional');
@@ -2225,7 +2236,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
                   '<a class="aft-post-image-link" href="' + postHref + '">' + row.title.replace(/</g, '&lt;') + '</a>' +
                   (row.image_url ? '<img width="640" height="361" src="' + row.image_url + '" class="attachment-medium_large size-medium_large" alt="' + row.title.replace(/"/g, '&quot;') + '" style="width:100%;height:100%;object-fit:cover;">' : '') +
                   '<div class="category-min-read-wrap af-cat-widget-carousel">' +
-                    '<div class="read-categories categories-inside-image"><ul class="cat-links"><li class="meta-category"><a class="morenews-categories category-color-1" href="/category/' + (row.category_slug || 'nasional') + '/">' + (row.category || 'Nasional') + '</a></li></ul></div>' +
+                    '<div class="read-categories categories-inside-image"><ul class="cat-links"><li class="meta-category"><a class="morenews-categories category-color-1" href="/?p=' + encodeURIComponent('/category/' + (row.category_slug || 'nasional') + '/') + '">' + (row.category || 'Nasional') + '</a></li></ul></div>' +
                   '</div>' +
                 '</div>' +
                 '<div class="col-66 float-l pad read-details color-tp-pad">' +
@@ -2252,7 +2263,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
       var updateTabList = document.querySelector('#aft-main-banner-latest-trending-popular-update ul.article-tabbed-list');
       if (sbRows.length > 0) {
         var latestHtml = sbRows.slice(0, 4).map(function (r) {
-          var href = '/' + r.slug + '/';
+          var href = '/?berita=' + encodeURIComponent(r.slug);
           var titleSafe = r.title.replace(/</g, '&lt;');
           var dateStr = new Date(r.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
           var imgTag = r.image_url
@@ -2284,7 +2295,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
         var exclusiveSlides = document.querySelector('.banner-exclusive-posts-wrapper .exclusive-slides');
         if (exclusiveSlides) {
           var marqueeItems = sbRows.slice(0, 6).map(function (r) {
-            var href = '/' + r.slug + '/';
+            var href = '/?berita=' + encodeURIComponent(r.slug);
             var titleSafe = r.title.replace(/</g, '&lt;');
             var imgTag = r.image_url
               ? '<span class="circle-marq"><img width="150" height="150" src="' + r.image_url + '" class="attachment-thumbnail size-thumbnail wp-post-image" alt="" style="object-fit:cover;" /></span>'
@@ -2317,7 +2328,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
           var navCtrl = document.querySelector('.af-main-navcontrols');
           if (navCtrl) navCtrl.innerHTML = '';
           mainCarousel.innerHTML = sbRows.slice(0, 5).map(function (r) {
-            var href = '/' + r.slug + '/';
+            var href = '/?berita=' + encodeURIComponent(r.slug);
             var titleSafe = r.title.replace(/</g, '&lt;');
             var catSlug = r.category_slug || 'nasional';
             var catLabel = (r.category || 'Nasional').replace(/</g, '&lt;');
@@ -2366,17 +2377,21 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
       var recentList = document.querySelector('.wp-block-latest-posts__list');
       if (recentList && sbRows.length > 0) {
         recentList.innerHTML = sbRows.slice(0, 5).map(function (r) {
-          return '<li><a class="wp-block-latest-posts__post-title" href="/' + r.slug + '/">' + r.title.replace(/</g, '&lt;') + '</a></li>';
+          return '<li><a class="wp-block-latest-posts__post-title" href="/?berita=' + encodeURIComponent(r.slug) + '">' + r.title.replace(/</g, '&lt;') + '</a></li>';
         }).join('');
       }
 
-      // Hide hardcoded items in Breaking News / Hero / Featured / Berita Lainnya if deleted from Supabase
+      // Hide hardcoded items in Breaking News / Hero / Featured / Berita Lainnya if deleted from Supabase, and rewrite remaining links to /?berita=
       document.querySelectorAll('.banner-exclusive-posts-wrapper a[href], .aft-main-banner-part a[href], .aft-frontpage-feature-section-wrapper a[href], .above-footer-widget-section a[href]').forEach(function (a) {
         var href = a.getAttribute('href') || '';
-        if (href.indexOf('/') === 0 && href !== '/' && href.indexOf('/category/') !== 0 && href.indexOf('/author/') !== 0 && href.indexOf('/2026/') !== 0 && !activeSlugs[href]) {
-          var card = a.closest('.slick-slide, .af-sec-post, .col-4, .read-single, li');
-          if (card) card.style.display = 'none';
-          else a.style.display = 'none';
+        if (href.indexOf('/') === 0 && href !== '/' && href.indexOf('/?') !== 0 && href.indexOf('/category/') !== 0 && href.indexOf('/author/') !== 0 && href.indexOf('/2026/') !== 0) {
+          if (!activeSlugs[href]) {
+            var card = a.closest('.slick-slide, .af-sec-post, .col-4, .read-single, li');
+            if (card) card.style.display = 'none';
+            else a.style.display = 'none';
+          } else {
+            a.setAttribute('href', '/?berita=' + encodeURIComponent(href.replace(/^\/+|\/+$/g, '')));
+          }
         }
       });
     } catch (e) {
