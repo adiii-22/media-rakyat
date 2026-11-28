@@ -2870,8 +2870,8 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
     return;
   }
 
-  // Hide homepage-only hero/ticker/bottom-grid sections on subpages
-  document.querySelectorAll('.aft-main-banner-section, .banner-exclusive-posts-wrapper, .aft-blocks.aft-featured-category-section, .morenews-pagination').forEach(function (el) {
+  // Hide homepage-only hero/bottom-grid sections on subpages (keep Breaking News visible)
+  document.querySelectorAll('.aft-main-banner-section, .aft-blocks.aft-featured-category-section, .morenews-pagination').forEach(function (el) {
     el.style.display = 'none';
   });
 
