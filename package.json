@@ -1,0 +1,10 @@
+{
+  "name": "media-rakyat-bersuara",
+  "version": "1.0.0",
+  "description": "Media Rakyat Bersuara - Portal Berita",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}
