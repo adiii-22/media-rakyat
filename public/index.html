@@ -2326,6 +2326,7 @@ body.custom-background { background-color: #780000; }
             <li id="menu-item-8610" class="menu-item menu-item-type-taxonomy menu-item-object-category"><a href="/category/olahraga/">Olahraga</a></li>
             <li id="menu-item-8616" class="menu-item menu-item-type-taxonomy menu-item-object-category"><a href="/category/pendidikan/">Pendidikan</a></li>
             <li id="menu-item-8599" class="menu-item menu-item-type-taxonomy menu-item-object-category"><a href="/category/ekonomi/">Ekonomi</a></li>
+            <li id="menu-item-publikasi" class="menu-item menu-item-type-custom menu-item-object-custom"><a href="/?p=%2Fpublikasi%2F">Publikasi</a></li>
           </ul>
         </div>
       </div>
@@ -3251,6 +3252,26 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
   }
 
   // Static / Editorial pages
+  if (path.indexOf('/publikasi') === 0) {
+    setBreadcrumb([{ label: 'Publikasi' }]);
+    articles.forEach(function (a) { a.style.display = 'none'; });
+    var pubArchive = mainEl.querySelector('.aft-archive-wrapper');
+    if (pubArchive) pubArchive.style.display = 'none';
+    var pubFrame = document.createElement('iframe');
+    pubFrame.id = 'sr-publikasi-frame';
+    pubFrame.src = '/admin/?embed=1';
+    pubFrame.title = 'Publikasi Artikel';
+    pubFrame.style.cssText = 'width:100%;min-height:520px;height:520px;border:none;border-radius:0;background:transparent;display:block;overflow:hidden;';
+    pubFrame.setAttribute('scrolling', 'no');
+    window.addEventListener('message', function (ev) {
+      if (ev.source === pubFrame.contentWindow && ev.data && ev.data.type === 'sr-admin-height' && typeof ev.data.height === 'number') {
+        pubFrame.style.height = Math.max(480, Math.ceil(ev.data.height) + 16) + 'px';
+      }
+    });
+    document.title = 'Publikasi — Media Info Publik';
+    mainEl.appendChild(pubFrame);
+    return;
+  }
   if (path.indexOf('/category/redaksi') === 0) {
     renderInfoPage('Redaksi', '');
     return;
