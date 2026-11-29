@@ -3303,8 +3303,12 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
     pubFrame.style.cssText = 'width:100%;min-height:520px;height:520px;border:none;border-radius:0;background:transparent;display:block;overflow:hidden;';
     pubFrame.setAttribute('scrolling', 'no');
     window.addEventListener('message', function (ev) {
-      if (ev.source === pubFrame.contentWindow && ev.data && ev.data.type === 'sr-admin-height' && typeof ev.data.height === 'number') {
-        pubFrame.style.height = Math.max(480, Math.ceil(ev.data.height) + 16) + 'px';
+      if (ev.source === pubFrame.contentWindow && ev.data) {
+        if (ev.data.type === 'sr-admin-height' && typeof ev.data.height === 'number') {
+          pubFrame.style.height = Math.max(480, Math.ceil(ev.data.height) + 16) + 'px';
+        } else if (ev.data.type === 'sr-admin-scroll-top') {
+          pubFrame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       }
     });
     document.title = 'Publikasi — Media Info Publik';

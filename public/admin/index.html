@@ -236,7 +236,7 @@
       position: relative;
       width: 100%;
       max-width: 720px;
-      margin: auto;
+      margin: 0 auto;
       background: #FFFFFF;
       border-radius: 8px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
@@ -612,6 +612,9 @@
         statusBox.textContent = msg;
         statusBox.className = 'alert ' + (type || '');
         statusBox.classList.remove('hidden');
+        if (isEmbed && window.parent !== window) {
+          window.parent.postMessage({ type: 'sr-admin-scroll-top' }, '*');
+        }
       }
 
       if (!url || !key) {
@@ -843,6 +846,21 @@
           bodyLines[0] = bodyLines[0].replace(/^(?:isi(?:\s+berita)?|berita|content)\s*:\s*/i, '');
         }
         var content = bodyLines.join('\n').trim();
+        if (!content && title) {
+          var sentMatch = title.match(/^(.{15,150}?[.!?])\s+([\s\S]+)$/);
+          if (sentMatch) {
+            title = sentMatch[1].trim();
+            content = sentMatch[2].trim();
+          } else {
+            var words = title.split(/\s+/);
+            if (words.length > 12) {
+              title = words.slice(0, 12).join(' ');
+              content = words.slice(12).join(' ');
+            } else {
+              content = title;
+            }
+          }
+        }
         return { title: title, content: content };
       }
 
@@ -1198,6 +1216,10 @@
         }
         modalEl.classList.remove('hidden');
         syncEmbedHeight();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (isEmbed && window.parent !== window) {
+          window.parent.postMessage({ type: 'sr-admin-scroll-top' }, '*');
+        }
       }
 
       if (previewBtn) {
