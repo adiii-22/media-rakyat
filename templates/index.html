@@ -121,9 +121,10 @@ body.aft-dark-mode #sidr,body.aft-dark-mode,body.aft-dark-mode.custom-background
 <style id="custom-background-css">
 body.custom-background { background-color: #780000; }
 </style>
-<link rel="icon" href="/assets/logo-media-rakyat-bersuara.png" sizes="32x32" />
-<link rel="icon" href="/assets/logo-media-rakyat-bersuara.png" sizes="192x192" />
-<link rel="apple-touch-icon" href="/assets/logo-media-rakyat-bersuara.png" />
+<link rel="icon" type="image/jpeg" href="/assets/logo-mip.jpg?v=2" sizes="32x32" />
+<link rel="icon" type="image/jpeg" href="/assets/logo-mip.jpg?v=2" sizes="192x192" />
+<link rel="shortcut icon" type="image/jpeg" href="/assets/logo-mip.jpg?v=2" />
+<link rel="apple-touch-icon" href="/assets/logo-mip.jpg?v=2" />
 <meta name="msapplication-TileImage" content="/assets/logo-media-rakyat-bersuara.png" />
 <style id="suara-rakyat-theme-css">
   /* Background website utama: Dark Red (#780000) */
@@ -3307,7 +3308,12 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
         if (ev.data.type === 'sr-admin-height' && typeof ev.data.height === 'number') {
           pubFrame.style.height = Math.max(480, Math.ceil(ev.data.height) + 16) + 'px';
         } else if (ev.data.type === 'sr-admin-scroll-top') {
-          pubFrame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          var scrollToPub = function () {
+            var topY = Math.max(0, pubFrame.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 16);
+            window.scrollTo(0, topY);
+          };
+          scrollToPub();
+          setTimeout(scrollToPub, 80);
         }
       }
     });
@@ -3384,81 +3390,119 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
       { kota: 'Mesuji', nama: '-' }
     ];
 
-    var pusatHtml = pusatList.map(function (item) {
-      return '<div class="sr-red-card"><div class="sr-red-role">' + item.role + '</div><div class="sr-red-name">' + item.name + '</div></div>';
-    }).join('');
+    var timKhususDefault = [
+      { role: 'Perekrutan Anggota (1)', name: 'Alpansyah Lubis' },
+      { role: 'Perekrutan Anggota (2)', name: 'Susanto' },
+      { role: 'Tim Investigasi', name: 'Hendra Sitorus' }
+    ];
 
-    var perwakilanHtml = perwakilanList.map(function (item) {
-      return (
-        '<div class="sr-red-card">' +
-          '<div class="sr-red-role">' + item.wilayah + '</div>' +
-          '<div class="sr-red-name">' + item.nama + '</div>' +
-          (item.sub ? '<div class="sr-red-meta">' + item.sub + '</div>' : '') +
-        '</div>'
-      );
-    }).join('');
+    function renderRedaksiView(pimpinanUmumName, pList, tkList, pwList, lpList) {
+      var escR = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+      var pusatHtml = pList.map(function (item) {
+        return '<div class="sr-red-card"><div class="sr-red-role">' + escR(item.role) + '</div><div class="sr-red-name">' + item.name + '</div></div>';
+      }).join('');
+      var tkHtml = tkList.map(function (item) {
+        return '<div class="sr-red-card"><div class="sr-red-role">' + escR(item.role) + '</div><div class="sr-red-name">' + escR(item.name) + '</div></div>';
+      }).join('');
+      var perwakilanHtml = pwList.map(function (item) {
+        return (
+          '<div class="sr-red-card">' +
+            '<div class="sr-red-role">' + escR(item.wilayah) + '</div>' +
+            '<div class="sr-red-name">' + escR(item.nama) + '</div>' +
+            (item.sub ? '<div class="sr-red-meta">' + item.sub + '</div>' : '') +
+          '</div>'
+        );
+      }).join('');
+      var lampungHtml = lpList.map(function (item) {
+        return '<div class="sr-red-row"><div class="sr-red-row-lbl">' + escR(item.kota) + '</div><div class="sr-red-row-val">' + escR(item.nama) + '</div></div>';
+      }).join('');
 
-    var lampungHtml = lampungList.map(function (item) {
-      return '<div class="sr-red-row"><div class="sr-red-row-lbl">' + item.kota + '</div><div class="sr-red-row-val">' + item.nama + '</div></div>';
-    }).join('');
+      var totalAnggota = pimpinanUmumName && pimpinanUmumName !== '-' ? 1 : 0;
+      pList.forEach(function (item) {
+        if (item.name && item.name !== '-') totalAnggota += item.name.split(/&bull;|•/).length;
+      });
+      tkList.forEach(function (item) {
+        if (item.name && item.name !== '-') totalAnggota += 1;
+      });
+      pwList.forEach(function (item) {
+        if (item.nama && item.nama !== '-') totalAnggota += 1;
+        if (item.sub && item.sub.indexOf('Repenson Sipautar') !== -1) totalAnggota += 2;
+      });
+      lpList.forEach(function (item) {
+        if (item.nama && item.nama !== '-') totalAnggota += 1;
+      });
+      var totalWilayah = pwList.length + lpList.length;
 
-    var totalAnggota = 1; // Pimpinan Umum
-    pusatList.forEach(function (item) {
-      if (item.name && item.name !== '-') totalAnggota += item.name.split('&bull;').length;
-    });
-    totalAnggota += 3; // Tim Khusus
-    perwakilanList.forEach(function (item) {
-      if (item.nama && item.nama !== '-') totalAnggota += 1;
-      if (item.sub && item.sub.indexOf('Repenson Sipautar') !== -1) totalAnggota += 2;
-    });
-    lampungList.forEach(function (item) {
-      if (item.nama && item.nama !== '-') totalAnggota += 1;
-    });
-    var totalWilayah = perwakilanList.length + lampungList.length;
-
-    redWrap.innerHTML =
-      '<div class="sr-red-wrap">' +
-        '<div class="sr-red-dash">' +
-          '<div class="sr-red-dash-grid">' +
-            '<div class="sr-red-dash-item">' +
-              '<div class="sr-red-dash-ico"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>' +
-              '<div><div class="sr-red-dash-val">' + totalAnggota + '</div><div class="sr-red-dash-lbl">Total anggota redaksi</div></div>' +
-            '</div>' +
-            '<div class="sr-red-dash-item">' +
-              '<div class="sr-red-dash-ico"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>' +
-              '<div><div class="sr-red-dash-val">' + totalWilayah + '</div><div class="sr-red-dash-lbl">Wilayah perwakilan</div></div>' +
+      redWrap.innerHTML =
+        '<div class="sr-red-wrap">' +
+          '<div class="sr-red-dash">' +
+            '<div class="sr-red-dash-grid">' +
+              '<div class="sr-red-dash-item">' +
+                '<div class="sr-red-dash-ico"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>' +
+                '<div><div class="sr-red-dash-val">' + totalAnggota + '</div><div class="sr-red-dash-lbl">Total anggota redaksi</div></div>' +
+              '</div>' +
+              '<div class="sr-red-dash-item">' +
+                '<div class="sr-red-dash-ico"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>' +
+                '<div><div class="sr-red-dash-val">' + totalWilayah + '</div><div class="sr-red-dash-lbl">Wilayah perwakilan</div></div>' +
+              '</div>' +
             '</div>' +
           '</div>' +
-        '</div>' +
 
-        '<div class="sr-red-top">' +
-          '<div class="sr-red-role">Pimpinan Umum</div>' +
-          '<div class="sr-red-name">Irarahmadani Rambe</div>' +
-        '</div>' +
-        '<div class="sr-red-stem"></div>' +
-        '<div class="sr-red-grid">' + pusatHtml + '</div>' +
-
-        '<div class="sr-red-sec">' +
-          '<div class="sr-red-sec-title">Tim Khusus Redaksi &amp; Investigasi</div>' +
-          '<div class="sr-red-grid-3">' +
-            '<div class="sr-red-card"><div class="sr-red-role">Perekrutan Anggota (1)</div><div class="sr-red-name">Alpansyah Lubis</div></div>' +
-            '<div class="sr-red-card"><div class="sr-red-role">Perekrutan Anggota (2)</div><div class="sr-red-name">Susanto</div></div>' +
-            '<div class="sr-red-card"><div class="sr-red-role">Tim Investigasi</div><div class="sr-red-name">Hendra Sitorus</div></div>' +
+          '<div class="sr-red-top">' +
+            '<div class="sr-red-role">Pimpinan Umum</div>' +
+            '<div class="sr-red-name">' + escR(pimpinanUmumName || 'Irarahmadani Rambe') + '</div>' +
           '</div>' +
-        '</div>' +
+          '<div class="sr-red-stem"></div>' +
+          '<div class="sr-red-grid">' + pusatHtml + '</div>' +
 
-        '<div class="sr-red-sec">' +
-          '<div class="sr-red-sec-title">Perwakilan Provinsi &amp; Biro Daerah</div>' +
-          '<div class="sr-red-grid">' + perwakilanHtml + '</div>' +
-        '</div>' +
+          '<div class="sr-red-sec">' +
+            '<div class="sr-red-sec-title">Tim Khusus Redaksi &amp; Investigasi</div>' +
+            '<div class="sr-red-grid-3">' + tkHtml + '</div>' +
+          '</div>' +
 
-        '<div class="sr-red-sec">' +
-          '<div class="sr-red-sec-title">Perwakilan Kabiro Kabupaten/Kota Provinsi Lampung</div>' +
-          '<div class="sr-red-list">' + lampungHtml + '</div>' +
-        '</div>' +
-      '</div>';
+          '<div class="sr-red-sec">' +
+            '<div class="sr-red-sec-title">Perwakilan Provinsi &amp; Biro Daerah</div>' +
+            '<div class="sr-red-grid">' + perwakilanHtml + '</div>' +
+          '</div>' +
+
+          '<div class="sr-red-sec">' +
+            '<div class="sr-red-sec-title">Perwakilan Kabiro Kabupaten/Kota Provinsi Lampung</div>' +
+            '<div class="sr-red-list">' + lampungHtml + '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    renderRedaksiView('Irarahmadani Rambe', pusatList, timKhususDefault, perwakilanList, lampungList);
     document.title = 'Redaksi — Media Info Publik';
     mainEl.appendChild(redWrap);
+
+    if (sbUrl && sbKey && window.supabase) {
+      try {
+        var redClient = window.supabase.createClient(sbUrl, sbKey);
+        redClient.from('redaksi').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }).then(function (r) {
+          if (r && !r.error && Array.isArray(r.data) && r.data.length > 0) {
+            var pTop = 'Irarahmadani Rambe';
+            var pDyn = [];
+            var tkDyn = [];
+            var pwDyn = [];
+            var lpDyn = [];
+            r.data.forEach(function (row) {
+              if (row.section === 'pusat') {
+                if (String(row.jabatan || '').toLowerCase() === 'pimpinan umum') pTop = row.nama || '-';
+                else pDyn.push({ role: row.jabatan, name: row.nama || '-' });
+              } else if (row.section === 'tim_khusus') {
+                tkDyn.push({ role: row.jabatan, name: row.nama || '-' });
+              } else if (row.section === 'perwakilan') {
+                pwDyn.push({ wilayah: row.jabatan, nama: row.nama || '-', sub: row.keterangan || '' });
+              } else if (row.section === 'lampung') {
+                lpDyn.push({ kota: row.jabatan, nama: row.nama || '-' });
+              }
+            });
+            renderRedaksiView(pTop, pDyn, tkDyn, pwDyn, lpDyn);
+          }
+        });
+      } catch (_) {}
+    }
     return;
   }
   if (path.indexOf('/category/kode-etik') === 0) {
@@ -4147,7 +4191,8 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
     sbDetail.style.cssText = 'background:#FFFFFF;border:1px solid #F5F5F5;padding:20px;';
     var sbDate = new Date(sbRow.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     var sbBody = (sbRow.content || '').replace(/</g, '&lt;').replace(/\n/g, '<br>');
-    var shareUrl = window.location.origin + '/berita/' + encodeURIComponent(sbRow.slug);
+    var shareOrigin = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') ? 'https://mediainfopublik.my.id' : window.location.origin;
+    var shareUrl = shareOrigin + '/berita/' + encodeURIComponent(sbRow.slug);
     var topikLinks = sbCats.map(function (c) {
       return '<a href="/?p=' + encodeURIComponent('/category/' + c.slug + '/') + '" style="display:inline-block;background:#F3F4F6;border:1px solid #E5E7EB;color:#333333;font-size:11px;font-weight:700;text-transform:uppercase;padding:5px 10px;border-radius:4px;text-decoration:none;">#' + c.name.replace(/</g, '&lt;') + '</a>';
     }).join(' ');

@@ -98,6 +98,48 @@ where jsonb_array_length(categories) = 0;
 
 create index if not exists idx_articles_category_slugs on public.articles using gin (category_slugs);
 
+-- Tabel Struktur Redaksi (untuk halaman /category/redaksi & Panel Admin)
+create table if not exists public.redaksi (
+  id uuid primary key default gen_random_uuid(),
+  section text not null check (section in ('pusat', 'tim_khusus', 'perwakilan', 'lampung')),
+  jabatan text not null,
+  nama text not null default '-',
+  keterangan text default '',
+  sort_order int not null default 100,
+  created_at timestamptz not null default now()
+);
+
+alter table public.redaksi enable row level security;
+
+grant select on public.redaksi to anon, authenticated;
+grant insert, update, delete on public.redaksi to authenticated;
+
+create policy "Public can read redaksi"
+  on public.redaksi
+  for select
+  to anon, authenticated
+  using (true);
+
+create policy "Authenticated users can insert redaksi"
+  on public.redaksi
+  for insert
+  to authenticated
+  with check (true);
+
+create policy "Authenticated users can update redaksi"
+  on public.redaksi
+  for update
+  to authenticated
+  using (true)
+  with check (true);
+
+create policy "Authenticated users can delete redaksi"
+  on public.redaksi
+  for delete
+  to authenticated
+  using (true);
+
+
 -- Kolom Berita Utama (headline)
 alter table public.articles
   add column if not exists is_headline boolean not null default false;

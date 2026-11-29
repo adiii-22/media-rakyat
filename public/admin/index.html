@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Redaksi — Media Info Publik</title>
-  <link rel="icon" href="/assets/logo-media-rakyat-bersuara.png" />
+  <link rel="icon" type="image/jpeg" href="/assets/logo-mip.jpg?v=2" />
+  <link rel="shortcut icon" type="image/jpeg" href="/assets/logo-mip.jpg?v=2" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <script src="/assets/supabase-config.js?v=2"></script>
   <style>
@@ -489,7 +490,26 @@
     body.is-embed main { max-width: 100%; margin: 0 auto; padding: 0; }
     body.is-embed .card, body.is-embed .card.sticky-form { border: none !important; border-radius: 0 !important; box-shadow: none !important; margin-bottom: 0 !important; background: transparent !important; padding: 10px 24px 24px !important; }
     @media (max-width: 640px) { body.is-embed .card.sticky-form { padding: 8px 14px 16px !important; } }
-    body.is-embed #articles-list-card { display: none !important; }
+    body.is-embed #articles-list-card,
+    body.is-embed #redaksi-admin-card { display: none !important; }
+    body:not(.is-embed):not(.is-editing) #editor-form-card { display: none !important; }
+    .redaksi-form-grid { display: grid; grid-template-columns: 180px 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 640px) { .redaksi-form-grid { grid-template-columns: 1fr; } }
+    body.is-embed.modal-open main { display: none !important; }
+    body.is-embed.modal-open .modal-backdrop {
+      position: static !important;
+      inset: auto !important;
+      display: block !important;
+      background: transparent !important;
+      padding: 4px 0 16px !important;
+      overflow: visible !important;
+    }
+    body.is-embed.modal-open .modal-card {
+      max-width: 100% !important;
+      margin: 0 auto !important;
+      border: 1px solid #E5E7EB !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+    }
   </style>
 </head>
 <body>
@@ -523,7 +543,7 @@
 
     <section id="dashboard-section" class="hidden">
       <div class="grid-2">
-        <div class="card sticky-form" style="padding: 28px;">
+        <div id="editor-form-card" class="card sticky-form" style="padding: 28px;">
           <form id="article-form">
             <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-bottom:12px;">
               <button type="button" id="cancel-edit-btn" class="btn btn-ghost btn-sm hidden">Batal Edit</button>
@@ -539,7 +559,7 @@
               </svg>
               <span><span class="dropzone-link">Klik disini</span> untuk upload foto</span>
             </div>
-            <input id="art-image-file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple style="display:none;" />
+            <input id="art-image-file" type="file" accept="image/*" multiple style="display:none;" />
             <div id="photo-preview" class="preview-wrap hidden">
               <div id="photo-preview-grid" class="preview-grid"></div>
             </div>
@@ -550,6 +570,7 @@
             </div>
             <textarea id="art-content" class="detail-editor-content" required placeholder="Tulis disini"></textarea>
 
+            <div id="submit-status-box" class="alert hidden" style="margin-bottom:12px;"></div>
             <button class="btn" type="submit" id="submit-btn" style="width:100%;">Publikasikan Artikel</button>
           </form>
         </div>
@@ -572,6 +593,55 @@
             </select>
           </div>
           <div id="articles-list" class="articles-scroll">Memuat data...</div>
+        </div>
+
+        <div id="redaksi-admin-card" class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <h2 style="margin:0;">Kelola Redaksi</h2>
+            <button type="button" id="red-seed-btn" class="btn btn-ghost btn-sm hidden">Muat Data Awal Redaksi</button>
+          </div>
+          <form id="redaksi-form" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+            <div class="redaksi-form-grid">
+              <div>
+                <label for="red-section">Bagian</label>
+                <select id="red-section" required>
+                  <option value="pusat">Pimpinan &amp; Redaksi Pusat</option>
+                  <option value="tim_khusus">Tim Khusus &amp; Investigasi</option>
+                  <option value="perwakilan">Perwakilan Provinsi &amp; Biro</option>
+                  <option value="lampung">Kabiro Provinsi Lampung</option>
+                </select>
+              </div>
+              <div>
+                <label for="red-jabatan">Jabatan / Wilayah</label>
+                <input id="red-jabatan" type="text" required placeholder="Contoh: Kaperwil Sumatera Utara" />
+              </div>
+              <div>
+                <label for="red-nama">Nama</label>
+                <input id="red-nama" type="text" required placeholder="Nama pejabat / -" />
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+              <div style="flex:1 1 260px;">
+                <label for="red-ket">Keterangan (Opsional)</label>
+                <input id="red-ket" type="text" placeholder="Contoh: Kabiro: ... • Wartawan: ..." style="margin-bottom:0;" />
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="red-cancel-btn" class="btn btn-ghost btn-sm hidden">Batal</button>
+                <button type="submit" id="red-submit-btn" class="btn btn-sm" style="padding:10px 16px;">+ Tambah Redaksi</button>
+              </div>
+            </div>
+          </form>
+          <div class="list-toolbar">
+            <input type="text" id="red-filter-search" placeholder="Cari jabatan, wilayah, atau nama..." />
+            <select id="red-filter-section">
+              <option value="">Semua Bagian</option>
+              <option value="pusat">Pimpinan &amp; Redaksi Pusat</option>
+              <option value="tim_khusus">Tim Khusus &amp; Investigasi</option>
+              <option value="perwakilan">Perwakilan Provinsi &amp; Biro</option>
+              <option value="lampung">Kabiro Provinsi Lampung</option>
+            </select>
+          </div>
+          <div id="redaksi-list" class="articles-scroll" style="max-height:520px;">Memuat data redaksi...</div>
         </div>
       </div>
     </section>
@@ -596,12 +666,13 @@
         document.body.classList.add('is-embed');
       }
       var ADMIN_EMAIL = 'admin@mediarakyatbersuara.my.id';
-      var MAX_FILE_SIZE = 1024 * 1024; // 1 MB
+      var MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
       var cfg = window.SUARA_RAKYAT_SUPABASE || {};
       var url = cfg.url || '';
       var key = cfg.anonKey || '';
 
       var statusBox = document.getElementById('status-box');
+      var submitStatusBox = document.getElementById('submit-status-box');
       var authSection = document.getElementById('auth-section');
       var dashSection = document.getElementById('dashboard-section');
       var logoutBtn = document.getElementById('logout-btn');
@@ -612,9 +683,12 @@
         statusBox.textContent = msg;
         statusBox.className = 'alert ' + (type || '');
         statusBox.classList.remove('hidden');
-        if (isEmbed && window.parent !== window) {
-          window.parent.postMessage({ type: 'sr-admin-scroll-top' }, '*');
+        if (submitStatusBox) {
+          submitStatusBox.textContent = msg;
+          submitStatusBox.className = 'alert ' + (type || '');
+          submitStatusBox.classList.remove('hidden');
         }
+        syncEmbedHeight();
       }
 
       if (!url || !key) {
@@ -633,16 +707,55 @@
       }
 
       function validatePhoto(file) {
-        if (!file) return 'Silakan pilih 1 foto (JPG atau PNG).';
-        var validTypes = ['image/jpeg', 'image/png'];
-        var ext = (file.name.split('.').pop() || '').toLowerCase();
-        if (validTypes.indexOf(file.type) === -1 && ['jpg', 'jpeg', 'png'].indexOf(ext) === -1) {
-          return 'Format foto tidak valid. Hanya diperbolehkan file JPG atau PNG.';
+        if (!file) return 'Silakan pilih 1 foto.';
+        var isImg = (file.type && file.type.indexOf('image/') === 0) || /\.(jpe?g|png|webp|jfif|heic)$/i.test(file.name || '');
+        if (!isImg) {
+          return 'Format file tidak didukung. Pilih file gambar/foto.';
         }
         if (file.size > MAX_FILE_SIZE) {
-          return 'Ukuran foto terlalu besar (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB). Maksimal 1 MB.';
+          return 'Ukuran foto terlalu besar (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB). Maksimal 20 MB.';
         }
         return null;
+      }
+
+      function compressImageFile(file) {
+        return new Promise(function (resolve) {
+          var reader = new FileReader();
+          reader.onerror = function () { resolve({ file: file, dataUrl: '' }); };
+          reader.onload = function (ev) {
+            var dataUrl = ev.target.result;
+            var img = new Image();
+            img.onerror = function () { resolve({ file: file, dataUrl: dataUrl }); };
+            img.onload = function () {
+              var maxDim = 1280;
+              var w = img.naturalWidth || img.width;
+              var h = img.naturalHeight || img.height;
+              if (!w || !h || (w <= maxDim && h <= maxDim && file.size <= 350 * 1024 && file.type === 'image/jpeg')) {
+                return resolve({ file: file, dataUrl: dataUrl });
+              }
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+              }
+              var canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              var outDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+              canvas.toBlob(function (blob) {
+                if (!blob) return resolve({ file: file, dataUrl: outDataUrl });
+                var baseName = (file.name || 'foto').replace(/\.[^.]+$/, '');
+                var newFile = new File([blob], baseName + '.jpg', { type: 'image/jpeg' });
+                resolve({ file: newFile, dataUrl: outDataUrl });
+              }, 'image/jpeg', 0.82);
+            };
+            img.src = dataUrl;
+          };
+          reader.readAsDataURL(file);
+        });
       }
 
       var existingImages = [];
@@ -699,13 +812,13 @@
           }
         }
         statusBox.classList.add('hidden');
+        if (submitStatusBox) submitStatusBox.classList.add('hidden');
         files.forEach(function (file) {
-          var reader = new FileReader();
-          reader.onload = function (ev) {
-            pendingFiles.push({ file: file, dataUrl: ev.target.result });
+          compressImageFile(file).then(function (res) {
+            pendingFiles.push({ file: res.file, dataUrl: res.dataUrl });
             renderPhotoGallery();
-          };
-          reader.readAsDataURL(file);
+            syncEmbedHeight();
+          });
         });
       }
 
@@ -744,6 +857,7 @@
           dashSection.classList.remove('hidden');
           logoutBtn.classList.remove('hidden');
           loadArticles();
+          if (!isEmbed && typeof loadRedaksi === 'function') loadRedaksi();
         } else {
           if (session) await client.auth.signOut();
           authSection.classList.remove('hidden');
@@ -762,12 +876,474 @@
         var res = await client.auth.signInWithPassword({ email: ADMIN_EMAIL, password: password });
         if (res.error) return showStatus('Login gagal: Username atau password salah.', 'error');
         statusBox.classList.add('hidden');
-        checkSession();
+        var redListEl = document.getElementById('redaksi-list');
+      var redForm = document.getElementById('redaksi-form');
+      var redSectionEl = document.getElementById('red-section');
+      var redJabatanEl = document.getElementById('red-jabatan');
+      var redNamaEl = document.getElementById('red-nama');
+      var redKetEl = document.getElementById('red-ket');
+      var redSubmitBtn = document.getElementById('red-submit-btn');
+      var redCancelBtn = document.getElementById('red-cancel-btn');
+      var redSearchEl = document.getElementById('red-filter-search');
+      var redFilterSecEl = document.getElementById('red-filter-section');
+      var redSeedBtn = document.getElementById('red-seed-btn');
+      var allRedaksi = [];
+      var editingRedRow = null;
+
+      var RED_SECTION_LABELS = {
+        pusat: 'Pusat',
+        tim_khusus: 'Tim Khusus',
+        perwakilan: 'Perwakilan',
+        lampung: 'Lampung'
+      };
+
+      var INITIAL_REDAKSI_SEED = [
+        { section: 'pusat', jabatan: 'Pimpinan Umum', nama: 'Irarahmadani Rambe', keterangan: '', sort_order: 1 },
+        { section: 'pusat', jabatan: 'Dewan Pembina', nama: 'Torkis Hasibuan • Armen Sunasi Harap', keterangan: '', sort_order: 2 },
+        { section: 'pusat', jabatan: 'Dewan Penasehat', nama: 'Lamudin Regar, S.H.', keterangan: '', sort_order: 3 },
+        { section: 'pusat', jabatan: 'Konsultan Hukum', nama: 'M. Hadi Susanra Lubis', keterangan: '', sort_order: 4 },
+        { section: 'pusat', jabatan: 'Investigasi Lapangan', nama: 'Bismar Siregar, S.E.', keterangan: '', sort_order: 5 },
+        { section: 'pusat', jabatan: 'Redaktur Eksekutif', nama: 'Alpansyah Lubis', keterangan: '', sort_order: 6 },
+        { section: 'pusat', jabatan: 'Redaksi', nama: 'Ibnu Agusmar', keterangan: '', sort_order: 7 },
+        { section: 'pusat', jabatan: 'Wakil Pimpinan Redaksi', nama: '-', keterangan: '', sort_order: 8 },
+        { section: 'pusat', jabatan: 'Koordinator Liputan', nama: 'Willy SH', keterangan: '', sort_order: 9 },
+        { section: 'pusat', jabatan: 'Investigasi Provinsi Sumatera', nama: 'Awan Tanjung', keterangan: '', sort_order: 10 },
+        { section: 'tim_khusus', jabatan: 'Perekrutan Anggota (1)', nama: 'Alpansyah Lubis', keterangan: '', sort_order: 11 },
+        { section: 'tim_khusus', jabatan: 'Perekrutan Anggota (2)', nama: 'Susanto', keterangan: '', sort_order: 12 },
+        { section: 'tim_khusus', jabatan: 'Tim Investigasi', nama: 'Hendra Sitorus', keterangan: '', sort_order: 13 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Kalimantan Timur', nama: 'Lisa Intan', keterangan: 'Kabiro Kota Berau: -', sort_order: 20 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Jakarta Pusat', nama: 'Adi Saputra', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 21 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Jawa Barat', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 22 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Banten', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 23 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Tabasel', nama: '-', keterangan: 'Wartawan: Repenson Sipautar, Hariskon Siregar', sort_order: 24 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Palembang', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 25 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. Muara Enim (Sumsel)', nama: 'Febriansyah', keterangan: 'Wartawan: -', sort_order: 26 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. OKU Selatan', nama: '-', keterangan: 'Wartawan: -', sort_order: 27 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. OKU Timur (Sumsel)', nama: '-', keterangan: 'Wartawan: -', sort_order: 28 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab./Kota OKI (Sumsel)', nama: 'Hamadi, S.E.', keterangan: 'Wartawan: -', sort_order: 29 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Bengkulu', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 30 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Sumatera Utara', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 31 },
+        { section: 'perwakilan', jabatan: 'Kabiro Deli Serdang', nama: '-', keterangan: 'Wartawan: -', sort_order: 32 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Biro Padang Sidempuan', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 33 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Padang Lawas Utara', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 34 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Kabiro Labuhan Batu', nama: '-', keterangan: 'Wartawan: -', sort_order: 35 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Biro Binjai', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 36 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Langkat (Sumut)', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 37 },
+        { section: 'perwakilan', jabatan: 'Kabiro Mandailing Natal (Sumut)', nama: 'Syamsuddin NST', keterangan: 'Wartawan: -', sort_order: 38 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kabupaten Berau', nama: 'Hendra Sitorus', keterangan: '', sort_order: 39 },
+        { section: 'perwakilan', jabatan: 'Kabiro Tapanuli Selatan', nama: '-', keterangan: '', sort_order: 40 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Provinsi Jambi', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 41 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. Tanjung Jabung Timur (Jambi)', nama: '-', keterangan: 'Wartawan: -', sort_order: 42 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Provinsi Sumatera Barat', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 43 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Nusa Tenggara Timur', nama: 'Raphael Fahik', keterangan: '', sort_order: 44 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Biro Riau', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 45 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Bandung (Jawa Barat)', nama: 'Deni Erwansyah', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 46 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Provinsi Sulawesi Tengah', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 47 },
+        { section: 'lampung', jabatan: 'Bandar Lampung', nama: 'Wirdani', keterangan: '', sort_order: 60 },
+        { section: 'lampung', jabatan: 'Kota Metro', nama: 'Dian N', keterangan: '', sort_order: 61 },
+        { section: 'lampung', jabatan: 'Lampung Utara', nama: 'Rizal D', keterangan: '', sort_order: 62 },
+        { section: 'lampung', jabatan: 'Lampung Selatan', nama: 'Ardika', keterangan: '', sort_order: 63 },
+        { section: 'lampung', jabatan: 'Lampung Tengah', nama: 'Saputra', keterangan: '', sort_order: 64 },
+        { section: 'lampung', jabatan: 'Lampung Barat', nama: 'Rahman Z', keterangan: '', sort_order: 65 },
+        { section: 'lampung', jabatan: 'Lampung Timur', nama: 'Joko S', keterangan: '', sort_order: 66 },
+        { section: 'lampung', jabatan: 'Tulang Bawang', nama: '-', keterangan: '', sort_order: 67 },
+        { section: 'lampung', jabatan: 'Tulang Bawang Barat', nama: 'Ayu Wandira', keterangan: '', sort_order: 68 },
+        { section: 'lampung', jabatan: 'Way Kanan', nama: 'Ruslan D', keterangan: '', sort_order: 69 },
+        { section: 'lampung', jabatan: 'Pesawaran', nama: 'Jaka V', keterangan: '', sort_order: 70 },
+        { section: 'lampung', jabatan: 'Tanggamus', nama: 'Patra Irawan', keterangan: '', sort_order: 71 },
+        { section: 'lampung', jabatan: 'Pringsewu', nama: 'Nurul Y', keterangan: '', sort_order: 72 },
+        { section: 'lampung', jabatan: 'Mesuji', nama: '-', keterangan: '', sort_order: 73 }
+      ];
+
+      function resetRedaksiForm() {
+        editingRedRow = null;
+        if (redForm) redForm.reset();
+        if (redSubmitBtn) redSubmitBtn.textContent = '+ Tambah Redaksi';
+        if (redCancelBtn) redCancelBtn.classList.add('hidden');
+      }
+
+      function renderRedaksiList() {
+        if (!redListEl) return;
+        var q = (redSearchEl ? redSearchEl.value : '').trim().toLowerCase();
+        var sec = redFilterSecEl ? redFilterSecEl.value : '';
+        var filtered = allRedaksi.filter(function (row) {
+          if (sec && row.section !== sec) return false;
+          if (!q) return true;
+          return (row.jabatan || '').toLowerCase().indexOf(q) !== -1 ||
+            (row.nama || '').toLowerCase().indexOf(q) !== -1 ||
+            (row.keterangan || '').toLowerCase().indexOf(q) !== -1;
+        });
+
+        redListEl.innerHTML = '';
+        if (filtered.length === 0) {
+          redListEl.innerHTML = '<p style="color:#666666;font-size:12.5px;">Belum ada data redaksi yang cocok.</p>';
+          return;
+        }
+        filtered.forEach(function (row) {
+          var item = document.createElement('div');
+          item.className = 'article-item';
+          var secLabel = RED_SECTION_LABELS[row.section] || row.section;
+          item.innerHTML =
+            '<div class="article-info">' +
+              '<div style="margin-bottom:4px;"><span class="badge-pill">' + secLabel + '</span></div>' +
+              '<h4>' + String(row.jabatan || '').replace(/</g, '&lt;') + '</h4>' +
+              '<div class="article-meta"><strong>' + String(row.nama || '-').replace(/</g, '&lt;') + '</strong>' +
+                (row.keterangan ? ' &bull; ' + String(row.keterangan).replace(/</g, '&lt;') : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="article-actions" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
+              '<button class="btn btn-ghost btn-sm" type="button" data-red-edit="' + row.id + '">Edit</button>' +
+              '<button class="btn btn-danger btn-sm" type="button" data-red-del="' + row.id + '">Hapus</button>' +
+            '</div>';
+
+          item.querySelector('[data-red-edit]').addEventListener('click', function () {
+            editingRedRow = row;
+            redSectionEl.value = row.section || 'perwakilan';
+            redJabatanEl.value = row.jabatan || '';
+            redNamaEl.value = row.nama || '';
+            redKetEl.value = row.keterangan || '';
+            redSubmitBtn.textContent = 'Simpan Perubahan';
+            redCancelBtn.classList.remove('hidden');
+            redForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+
+          item.querySelector('[data-red-del]').addEventListener('click', async function () {
+            var btn = this;
+            if (btn.getAttribute('data-confirm') !== '1') {
+              btn.setAttribute('data-confirm', '1');
+              btn.textContent = 'Yakin Hapus?';
+              btn.style.background = '#7f1d1d';
+              setTimeout(function () {
+                if (btn.isConnected) {
+                  btn.removeAttribute('data-confirm');
+                  btn.textContent = 'Hapus';
+                  btn.style.background = '';
+                }
+              }, 4000);
+              return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Menghapus...';
+            var d = await client.from('redaksi').delete().eq('id', row.id).select();
+            if (d.error) {
+              btn.disabled = false;
+              btn.textContent = 'Hapus';
+              return showStatus('Gagal menghapus redaksi: ' + d.error.message, 'error');
+            }
+            if (editingRedRow && editingRedRow.id === row.id) resetRedaksiForm();
+            showStatus('Data redaksi berhasil dihapus.', 'success');
+            loadRedaksi();
+          });
+
+          redListEl.appendChild(item);
+        });
+      }
+
+      async function loadRedaksi() {
+        if (!redListEl) return;
+        var res = await client.from('redaksi').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true });
+        if (res.error) {
+          redListEl.innerHTML = '<p style="color:#991b1b;font-size:12.5px;">Tabel <code>redaksi</code> belum dibuat di Supabase. Jalankan SQL terbaru dari <code>supabase-schema.sql</code> di Supabase SQL Editor.</p>';
+          if (redSeedBtn) redSeedBtn.classList.add('hidden');
+          return;
+        }
+        allRedaksi = res.data || [];
+        if (redSeedBtn) {
+          if (allRedaksi.length === 0) redSeedBtn.classList.remove('hidden');
+          else redSeedBtn.classList.add('hidden');
+        }
+        renderRedaksiList();
+      }
+
+      if (redSeedBtn) {
+        redSeedBtn.addEventListener('click', async function () {
+          redSeedBtn.disabled = true;
+          redSeedBtn.textContent = 'Memuat...';
+          var ins = await client.from('redaksi').insert(INITIAL_REDAKSI_SEED).select();
+          redSeedBtn.disabled = false;
+          redSeedBtn.textContent = 'Muat Data Awal Redaksi';
+          if (ins.error) {
+            return showStatus('Gagal memuat data awal redaksi: ' + ins.error.message, 'error');
+          }
+          showStatus('Data awal redaksi berhasil dimuat ke Supabase!', 'success');
+          loadRedaksi();
+        });
+      }
+
+      if (redCancelBtn) redCancelBtn.addEventListener('click', resetRedaksiForm);
+      if (redSearchEl) redSearchEl.addEventListener('input', renderRedaksiList);
+      if (redFilterSecEl) redFilterSecEl.addEventListener('change', renderRedaksiList);
+
+      if (redForm) {
+        redForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var payload = {
+            section: redSectionEl.value,
+            jabatan: redJabatanEl.value.trim(),
+            nama: redNamaEl.value.trim() || '-',
+            keterangan: redKetEl.value.trim()
+          };
+          if (!payload.jabatan) return showStatus('Jabatan / Wilayah wajib diisi.', 'error');
+          redSubmitBtn.disabled = true;
+          redSubmitBtn.textContent = editingRedRow ? 'Menyimpan...' : 'Menambahkan...';
+          try {
+            var res;
+            if (editingRedRow) {
+              res = await client.from('redaksi').update(payload).eq('id', editingRedRow.id).select();
+            } else {
+              payload.sort_order = allRedaksi.length + 100;
+              res = await client.from('redaksi').insert(payload).select();
+            }
+            if (res.error) {
+              return showStatus('Gagal menyimpan redaksi: ' + res.error.message, 'error');
+            }
+            showStatus(editingRedRow ? 'Data redaksi berhasil diperbarui!' : 'Anggota redaksi berhasil ditambahkan!', 'success');
+            resetRedaksiForm();
+            loadRedaksi();
+          } finally {
+            redSubmitBtn.disabled = false;
+            redSubmitBtn.textContent = editingRedRow ? 'Simpan Perubahan' : '+ Tambah Redaksi';
+          }
+        });
+      }
+
+      checkSession();
       });
 
       logoutBtn.addEventListener('click', async function () {
         await client.auth.signOut();
-        checkSession();
+        var redListEl = document.getElementById('redaksi-list');
+      var redForm = document.getElementById('redaksi-form');
+      var redSectionEl = document.getElementById('red-section');
+      var redJabatanEl = document.getElementById('red-jabatan');
+      var redNamaEl = document.getElementById('red-nama');
+      var redKetEl = document.getElementById('red-ket');
+      var redSubmitBtn = document.getElementById('red-submit-btn');
+      var redCancelBtn = document.getElementById('red-cancel-btn');
+      var redSearchEl = document.getElementById('red-filter-search');
+      var redFilterSecEl = document.getElementById('red-filter-section');
+      var redSeedBtn = document.getElementById('red-seed-btn');
+      var allRedaksi = [];
+      var editingRedRow = null;
+
+      var RED_SECTION_LABELS = {
+        pusat: 'Pusat',
+        tim_khusus: 'Tim Khusus',
+        perwakilan: 'Perwakilan',
+        lampung: 'Lampung'
+      };
+
+      var INITIAL_REDAKSI_SEED = [
+        { section: 'pusat', jabatan: 'Pimpinan Umum', nama: 'Irarahmadani Rambe', keterangan: '', sort_order: 1 },
+        { section: 'pusat', jabatan: 'Dewan Pembina', nama: 'Torkis Hasibuan • Armen Sunasi Harap', keterangan: '', sort_order: 2 },
+        { section: 'pusat', jabatan: 'Dewan Penasehat', nama: 'Lamudin Regar, S.H.', keterangan: '', sort_order: 3 },
+        { section: 'pusat', jabatan: 'Konsultan Hukum', nama: 'M. Hadi Susanra Lubis', keterangan: '', sort_order: 4 },
+        { section: 'pusat', jabatan: 'Investigasi Lapangan', nama: 'Bismar Siregar, S.E.', keterangan: '', sort_order: 5 },
+        { section: 'pusat', jabatan: 'Redaktur Eksekutif', nama: 'Alpansyah Lubis', keterangan: '', sort_order: 6 },
+        { section: 'pusat', jabatan: 'Redaksi', nama: 'Ibnu Agusmar', keterangan: '', sort_order: 7 },
+        { section: 'pusat', jabatan: 'Wakil Pimpinan Redaksi', nama: '-', keterangan: '', sort_order: 8 },
+        { section: 'pusat', jabatan: 'Koordinator Liputan', nama: 'Willy SH', keterangan: '', sort_order: 9 },
+        { section: 'pusat', jabatan: 'Investigasi Provinsi Sumatera', nama: 'Awan Tanjung', keterangan: '', sort_order: 10 },
+        { section: 'tim_khusus', jabatan: 'Perekrutan Anggota (1)', nama: 'Alpansyah Lubis', keterangan: '', sort_order: 11 },
+        { section: 'tim_khusus', jabatan: 'Perekrutan Anggota (2)', nama: 'Susanto', keterangan: '', sort_order: 12 },
+        { section: 'tim_khusus', jabatan: 'Tim Investigasi', nama: 'Hendra Sitorus', keterangan: '', sort_order: 13 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Kalimantan Timur', nama: 'Lisa Intan', keterangan: 'Kabiro Kota Berau: -', sort_order: 20 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Jakarta Pusat', nama: 'Adi Saputra', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 21 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Jawa Barat', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 22 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Banten', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 23 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Tabasel', nama: '-', keterangan: 'Wartawan: Repenson Sipautar, Hariskon Siregar', sort_order: 24 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Palembang', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 25 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. Muara Enim (Sumsel)', nama: 'Febriansyah', keterangan: 'Wartawan: -', sort_order: 26 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. OKU Selatan', nama: '-', keterangan: 'Wartawan: -', sort_order: 27 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. OKU Timur (Sumsel)', nama: '-', keterangan: 'Wartawan: -', sort_order: 28 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab./Kota OKI (Sumsel)', nama: 'Hamadi, S.E.', keterangan: 'Wartawan: -', sort_order: 29 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Bengkulu', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 30 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Sumatera Utara', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 31 },
+        { section: 'perwakilan', jabatan: 'Kabiro Deli Serdang', nama: '-', keterangan: 'Wartawan: -', sort_order: 32 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Biro Padang Sidempuan', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 33 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Padang Lawas Utara', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 34 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Kabiro Labuhan Batu', nama: '-', keterangan: 'Wartawan: -', sort_order: 35 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Biro Binjai', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 36 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Langkat (Sumut)', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 37 },
+        { section: 'perwakilan', jabatan: 'Kabiro Mandailing Natal (Sumut)', nama: 'Syamsuddin NST', keterangan: 'Wartawan: -', sort_order: 38 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kabupaten Berau', nama: 'Hendra Sitorus', keterangan: '', sort_order: 39 },
+        { section: 'perwakilan', jabatan: 'Kabiro Tapanuli Selatan', nama: '-', keterangan: '', sort_order: 40 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Provinsi Jambi', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 41 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. Tanjung Jabung Timur (Jambi)', nama: '-', keterangan: 'Wartawan: -', sort_order: 42 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Provinsi Sumatera Barat', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 43 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Nusa Tenggara Timur', nama: 'Raphael Fahik', keterangan: '', sort_order: 44 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Biro Riau', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 45 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Bandung (Jawa Barat)', nama: 'Deni Erwansyah', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 46 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Provinsi Sulawesi Tengah', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 47 },
+        { section: 'lampung', jabatan: 'Bandar Lampung', nama: 'Wirdani', keterangan: '', sort_order: 60 },
+        { section: 'lampung', jabatan: 'Kota Metro', nama: 'Dian N', keterangan: '', sort_order: 61 },
+        { section: 'lampung', jabatan: 'Lampung Utara', nama: 'Rizal D', keterangan: '', sort_order: 62 },
+        { section: 'lampung', jabatan: 'Lampung Selatan', nama: 'Ardika', keterangan: '', sort_order: 63 },
+        { section: 'lampung', jabatan: 'Lampung Tengah', nama: 'Saputra', keterangan: '', sort_order: 64 },
+        { section: 'lampung', jabatan: 'Lampung Barat', nama: 'Rahman Z', keterangan: '', sort_order: 65 },
+        { section: 'lampung', jabatan: 'Lampung Timur', nama: 'Joko S', keterangan: '', sort_order: 66 },
+        { section: 'lampung', jabatan: 'Tulang Bawang', nama: '-', keterangan: '', sort_order: 67 },
+        { section: 'lampung', jabatan: 'Tulang Bawang Barat', nama: 'Ayu Wandira', keterangan: '', sort_order: 68 },
+        { section: 'lampung', jabatan: 'Way Kanan', nama: 'Ruslan D', keterangan: '', sort_order: 69 },
+        { section: 'lampung', jabatan: 'Pesawaran', nama: 'Jaka V', keterangan: '', sort_order: 70 },
+        { section: 'lampung', jabatan: 'Tanggamus', nama: 'Patra Irawan', keterangan: '', sort_order: 71 },
+        { section: 'lampung', jabatan: 'Pringsewu', nama: 'Nurul Y', keterangan: '', sort_order: 72 },
+        { section: 'lampung', jabatan: 'Mesuji', nama: '-', keterangan: '', sort_order: 73 }
+      ];
+
+      function resetRedaksiForm() {
+        editingRedRow = null;
+        if (redForm) redForm.reset();
+        if (redSubmitBtn) redSubmitBtn.textContent = '+ Tambah Redaksi';
+        if (redCancelBtn) redCancelBtn.classList.add('hidden');
+      }
+
+      function renderRedaksiList() {
+        if (!redListEl) return;
+        var q = (redSearchEl ? redSearchEl.value : '').trim().toLowerCase();
+        var sec = redFilterSecEl ? redFilterSecEl.value : '';
+        var filtered = allRedaksi.filter(function (row) {
+          if (sec && row.section !== sec) return false;
+          if (!q) return true;
+          return (row.jabatan || '').toLowerCase().indexOf(q) !== -1 ||
+            (row.nama || '').toLowerCase().indexOf(q) !== -1 ||
+            (row.keterangan || '').toLowerCase().indexOf(q) !== -1;
+        });
+
+        redListEl.innerHTML = '';
+        if (filtered.length === 0) {
+          redListEl.innerHTML = '<p style="color:#666666;font-size:12.5px;">Belum ada data redaksi yang cocok.</p>';
+          return;
+        }
+        filtered.forEach(function (row) {
+          var item = document.createElement('div');
+          item.className = 'article-item';
+          var secLabel = RED_SECTION_LABELS[row.section] || row.section;
+          item.innerHTML =
+            '<div class="article-info">' +
+              '<div style="margin-bottom:4px;"><span class="badge-pill">' + secLabel + '</span></div>' +
+              '<h4>' + String(row.jabatan || '').replace(/</g, '&lt;') + '</h4>' +
+              '<div class="article-meta"><strong>' + String(row.nama || '-').replace(/</g, '&lt;') + '</strong>' +
+                (row.keterangan ? ' &bull; ' + String(row.keterangan).replace(/</g, '&lt;') : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="article-actions" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
+              '<button class="btn btn-ghost btn-sm" type="button" data-red-edit="' + row.id + '">Edit</button>' +
+              '<button class="btn btn-danger btn-sm" type="button" data-red-del="' + row.id + '">Hapus</button>' +
+            '</div>';
+
+          item.querySelector('[data-red-edit]').addEventListener('click', function () {
+            editingRedRow = row;
+            redSectionEl.value = row.section || 'perwakilan';
+            redJabatanEl.value = row.jabatan || '';
+            redNamaEl.value = row.nama || '';
+            redKetEl.value = row.keterangan || '';
+            redSubmitBtn.textContent = 'Simpan Perubahan';
+            redCancelBtn.classList.remove('hidden');
+            redForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+
+          item.querySelector('[data-red-del]').addEventListener('click', async function () {
+            var btn = this;
+            if (btn.getAttribute('data-confirm') !== '1') {
+              btn.setAttribute('data-confirm', '1');
+              btn.textContent = 'Yakin Hapus?';
+              btn.style.background = '#7f1d1d';
+              setTimeout(function () {
+                if (btn.isConnected) {
+                  btn.removeAttribute('data-confirm');
+                  btn.textContent = 'Hapus';
+                  btn.style.background = '';
+                }
+              }, 4000);
+              return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Menghapus...';
+            var d = await client.from('redaksi').delete().eq('id', row.id).select();
+            if (d.error) {
+              btn.disabled = false;
+              btn.textContent = 'Hapus';
+              return showStatus('Gagal menghapus redaksi: ' + d.error.message, 'error');
+            }
+            if (editingRedRow && editingRedRow.id === row.id) resetRedaksiForm();
+            showStatus('Data redaksi berhasil dihapus.', 'success');
+            loadRedaksi();
+          });
+
+          redListEl.appendChild(item);
+        });
+      }
+
+      async function loadRedaksi() {
+        if (!redListEl) return;
+        var res = await client.from('redaksi').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true });
+        if (res.error) {
+          redListEl.innerHTML = '<p style="color:#991b1b;font-size:12.5px;">Tabel <code>redaksi</code> belum dibuat di Supabase. Jalankan SQL terbaru dari <code>supabase-schema.sql</code> di Supabase SQL Editor.</p>';
+          if (redSeedBtn) redSeedBtn.classList.add('hidden');
+          return;
+        }
+        allRedaksi = res.data || [];
+        if (redSeedBtn) {
+          if (allRedaksi.length === 0) redSeedBtn.classList.remove('hidden');
+          else redSeedBtn.classList.add('hidden');
+        }
+        renderRedaksiList();
+      }
+
+      if (redSeedBtn) {
+        redSeedBtn.addEventListener('click', async function () {
+          redSeedBtn.disabled = true;
+          redSeedBtn.textContent = 'Memuat...';
+          var ins = await client.from('redaksi').insert(INITIAL_REDAKSI_SEED).select();
+          redSeedBtn.disabled = false;
+          redSeedBtn.textContent = 'Muat Data Awal Redaksi';
+          if (ins.error) {
+            return showStatus('Gagal memuat data awal redaksi: ' + ins.error.message, 'error');
+          }
+          showStatus('Data awal redaksi berhasil dimuat ke Supabase!', 'success');
+          loadRedaksi();
+        });
+      }
+
+      if (redCancelBtn) redCancelBtn.addEventListener('click', resetRedaksiForm);
+      if (redSearchEl) redSearchEl.addEventListener('input', renderRedaksiList);
+      if (redFilterSecEl) redFilterSecEl.addEventListener('change', renderRedaksiList);
+
+      if (redForm) {
+        redForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var payload = {
+            section: redSectionEl.value,
+            jabatan: redJabatanEl.value.trim(),
+            nama: redNamaEl.value.trim() || '-',
+            keterangan: redKetEl.value.trim()
+          };
+          if (!payload.jabatan) return showStatus('Jabatan / Wilayah wajib diisi.', 'error');
+          redSubmitBtn.disabled = true;
+          redSubmitBtn.textContent = editingRedRow ? 'Menyimpan...' : 'Menambahkan...';
+          try {
+            var res;
+            if (editingRedRow) {
+              res = await client.from('redaksi').update(payload).eq('id', editingRedRow.id).select();
+            } else {
+              payload.sort_order = allRedaksi.length + 100;
+              res = await client.from('redaksi').insert(payload).select();
+            }
+            if (res.error) {
+              return showStatus('Gagal menyimpan redaksi: ' + res.error.message, 'error');
+            }
+            showStatus(editingRedRow ? 'Data redaksi berhasil diperbarui!' : 'Anggota redaksi berhasil ditambahkan!', 'success');
+            resetRedaksiForm();
+            loadRedaksi();
+          } finally {
+            redSubmitBtn.disabled = false;
+            redSubmitBtn.textContent = editingRedRow ? 'Simpan Perubahan' : '+ Tambah Redaksi';
+          }
+        });
+      }
+
+      checkSession();
       });
 
       var allArticles = [];
@@ -888,6 +1464,7 @@
 
       function resetFormMode() {
         editingRow = null;
+        document.body.classList.remove('is-editing');
         existingImages = [];
         pendingFiles = [];
         document.getElementById('article-form').reset();
@@ -900,6 +1477,7 @@
 
       function startEditArticle(row) {
         editingRow = row;
+        document.body.classList.add('is-editing');
         pendingFiles = [];
         existingImages = (Array.isArray(row.images) && row.images.length > 0)
           ? row.images.slice()
@@ -1058,13 +1636,252 @@
         submitBtn.textContent = editingRow ? 'Menyimpan...' : 'Mengunggah...';
 
         try {
+          var sessRes = await client.auth.getSession();
+          var activeSession = sessRes.data && sessRes.data.session;
+          if (!activeSession || !activeSession.user) {
+            showStatus('Sesi login telah berakhir. Silakan login kembali.', 'error');
+            var redListEl = document.getElementById('redaksi-list');
+      var redForm = document.getElementById('redaksi-form');
+      var redSectionEl = document.getElementById('red-section');
+      var redJabatanEl = document.getElementById('red-jabatan');
+      var redNamaEl = document.getElementById('red-nama');
+      var redKetEl = document.getElementById('red-ket');
+      var redSubmitBtn = document.getElementById('red-submit-btn');
+      var redCancelBtn = document.getElementById('red-cancel-btn');
+      var redSearchEl = document.getElementById('red-filter-search');
+      var redFilterSecEl = document.getElementById('red-filter-section');
+      var redSeedBtn = document.getElementById('red-seed-btn');
+      var allRedaksi = [];
+      var editingRedRow = null;
+
+      var RED_SECTION_LABELS = {
+        pusat: 'Pusat',
+        tim_khusus: 'Tim Khusus',
+        perwakilan: 'Perwakilan',
+        lampung: 'Lampung'
+      };
+
+      var INITIAL_REDAKSI_SEED = [
+        { section: 'pusat', jabatan: 'Pimpinan Umum', nama: 'Irarahmadani Rambe', keterangan: '', sort_order: 1 },
+        { section: 'pusat', jabatan: 'Dewan Pembina', nama: 'Torkis Hasibuan • Armen Sunasi Harap', keterangan: '', sort_order: 2 },
+        { section: 'pusat', jabatan: 'Dewan Penasehat', nama: 'Lamudin Regar, S.H.', keterangan: '', sort_order: 3 },
+        { section: 'pusat', jabatan: 'Konsultan Hukum', nama: 'M. Hadi Susanra Lubis', keterangan: '', sort_order: 4 },
+        { section: 'pusat', jabatan: 'Investigasi Lapangan', nama: 'Bismar Siregar, S.E.', keterangan: '', sort_order: 5 },
+        { section: 'pusat', jabatan: 'Redaktur Eksekutif', nama: 'Alpansyah Lubis', keterangan: '', sort_order: 6 },
+        { section: 'pusat', jabatan: 'Redaksi', nama: 'Ibnu Agusmar', keterangan: '', sort_order: 7 },
+        { section: 'pusat', jabatan: 'Wakil Pimpinan Redaksi', nama: '-', keterangan: '', sort_order: 8 },
+        { section: 'pusat', jabatan: 'Koordinator Liputan', nama: 'Willy SH', keterangan: '', sort_order: 9 },
+        { section: 'pusat', jabatan: 'Investigasi Provinsi Sumatera', nama: 'Awan Tanjung', keterangan: '', sort_order: 10 },
+        { section: 'tim_khusus', jabatan: 'Perekrutan Anggota (1)', nama: 'Alpansyah Lubis', keterangan: '', sort_order: 11 },
+        { section: 'tim_khusus', jabatan: 'Perekrutan Anggota (2)', nama: 'Susanto', keterangan: '', sort_order: 12 },
+        { section: 'tim_khusus', jabatan: 'Tim Investigasi', nama: 'Hendra Sitorus', keterangan: '', sort_order: 13 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Kalimantan Timur', nama: 'Lisa Intan', keterangan: 'Kabiro Kota Berau: -', sort_order: 20 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Jakarta Pusat', nama: 'Adi Saputra', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 21 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Jawa Barat', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 22 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Banten', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 23 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Tabasel', nama: '-', keterangan: 'Wartawan: Repenson Sipautar, Hariskon Siregar', sort_order: 24 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Palembang', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 25 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. Muara Enim (Sumsel)', nama: 'Febriansyah', keterangan: 'Wartawan: -', sort_order: 26 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. OKU Selatan', nama: '-', keterangan: 'Wartawan: -', sort_order: 27 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. OKU Timur (Sumsel)', nama: '-', keterangan: 'Wartawan: -', sort_order: 28 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab./Kota OKI (Sumsel)', nama: 'Hamadi, S.E.', keterangan: 'Wartawan: -', sort_order: 29 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Bengkulu', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 30 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Sumatera Utara', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 31 },
+        { section: 'perwakilan', jabatan: 'Kabiro Deli Serdang', nama: '-', keterangan: 'Wartawan: -', sort_order: 32 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Biro Padang Sidempuan', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 33 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Padang Lawas Utara', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 34 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Kabiro Labuhan Batu', nama: '-', keterangan: 'Wartawan: -', sort_order: 35 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Biro Binjai', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 36 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Langkat (Sumut)', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 37 },
+        { section: 'perwakilan', jabatan: 'Kabiro Mandailing Natal (Sumut)', nama: 'Syamsuddin NST', keterangan: 'Wartawan: -', sort_order: 38 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kabupaten Berau', nama: 'Hendra Sitorus', keterangan: '', sort_order: 39 },
+        { section: 'perwakilan', jabatan: 'Kabiro Tapanuli Selatan', nama: '-', keterangan: '', sort_order: 40 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Provinsi Jambi', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 41 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. Tanjung Jabung Timur (Jambi)', nama: '-', keterangan: 'Wartawan: -', sort_order: 42 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Provinsi Sumatera Barat', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 43 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Nusa Tenggara Timur', nama: 'Raphael Fahik', keterangan: '', sort_order: 44 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Biro Riau', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 45 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Bandung (Jawa Barat)', nama: 'Deni Erwansyah', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 46 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Provinsi Sulawesi Tengah', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 47 },
+        { section: 'lampung', jabatan: 'Bandar Lampung', nama: 'Wirdani', keterangan: '', sort_order: 60 },
+        { section: 'lampung', jabatan: 'Kota Metro', nama: 'Dian N', keterangan: '', sort_order: 61 },
+        { section: 'lampung', jabatan: 'Lampung Utara', nama: 'Rizal D', keterangan: '', sort_order: 62 },
+        { section: 'lampung', jabatan: 'Lampung Selatan', nama: 'Ardika', keterangan: '', sort_order: 63 },
+        { section: 'lampung', jabatan: 'Lampung Tengah', nama: 'Saputra', keterangan: '', sort_order: 64 },
+        { section: 'lampung', jabatan: 'Lampung Barat', nama: 'Rahman Z', keterangan: '', sort_order: 65 },
+        { section: 'lampung', jabatan: 'Lampung Timur', nama: 'Joko S', keterangan: '', sort_order: 66 },
+        { section: 'lampung', jabatan: 'Tulang Bawang', nama: '-', keterangan: '', sort_order: 67 },
+        { section: 'lampung', jabatan: 'Tulang Bawang Barat', nama: 'Ayu Wandira', keterangan: '', sort_order: 68 },
+        { section: 'lampung', jabatan: 'Way Kanan', nama: 'Ruslan D', keterangan: '', sort_order: 69 },
+        { section: 'lampung', jabatan: 'Pesawaran', nama: 'Jaka V', keterangan: '', sort_order: 70 },
+        { section: 'lampung', jabatan: 'Tanggamus', nama: 'Patra Irawan', keterangan: '', sort_order: 71 },
+        { section: 'lampung', jabatan: 'Pringsewu', nama: 'Nurul Y', keterangan: '', sort_order: 72 },
+        { section: 'lampung', jabatan: 'Mesuji', nama: '-', keterangan: '', sort_order: 73 }
+      ];
+
+      function resetRedaksiForm() {
+        editingRedRow = null;
+        if (redForm) redForm.reset();
+        if (redSubmitBtn) redSubmitBtn.textContent = '+ Tambah Redaksi';
+        if (redCancelBtn) redCancelBtn.classList.add('hidden');
+      }
+
+      function renderRedaksiList() {
+        if (!redListEl) return;
+        var q = (redSearchEl ? redSearchEl.value : '').trim().toLowerCase();
+        var sec = redFilterSecEl ? redFilterSecEl.value : '';
+        var filtered = allRedaksi.filter(function (row) {
+          if (sec && row.section !== sec) return false;
+          if (!q) return true;
+          return (row.jabatan || '').toLowerCase().indexOf(q) !== -1 ||
+            (row.nama || '').toLowerCase().indexOf(q) !== -1 ||
+            (row.keterangan || '').toLowerCase().indexOf(q) !== -1;
+        });
+
+        redListEl.innerHTML = '';
+        if (filtered.length === 0) {
+          redListEl.innerHTML = '<p style="color:#666666;font-size:12.5px;">Belum ada data redaksi yang cocok.</p>';
+          return;
+        }
+        filtered.forEach(function (row) {
+          var item = document.createElement('div');
+          item.className = 'article-item';
+          var secLabel = RED_SECTION_LABELS[row.section] || row.section;
+          item.innerHTML =
+            '<div class="article-info">' +
+              '<div style="margin-bottom:4px;"><span class="badge-pill">' + secLabel + '</span></div>' +
+              '<h4>' + String(row.jabatan || '').replace(/</g, '&lt;') + '</h4>' +
+              '<div class="article-meta"><strong>' + String(row.nama || '-').replace(/</g, '&lt;') + '</strong>' +
+                (row.keterangan ? ' &bull; ' + String(row.keterangan).replace(/</g, '&lt;') : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="article-actions" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
+              '<button class="btn btn-ghost btn-sm" type="button" data-red-edit="' + row.id + '">Edit</button>' +
+              '<button class="btn btn-danger btn-sm" type="button" data-red-del="' + row.id + '">Hapus</button>' +
+            '</div>';
+
+          item.querySelector('[data-red-edit]').addEventListener('click', function () {
+            editingRedRow = row;
+            redSectionEl.value = row.section || 'perwakilan';
+            redJabatanEl.value = row.jabatan || '';
+            redNamaEl.value = row.nama || '';
+            redKetEl.value = row.keterangan || '';
+            redSubmitBtn.textContent = 'Simpan Perubahan';
+            redCancelBtn.classList.remove('hidden');
+            redForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+
+          item.querySelector('[data-red-del]').addEventListener('click', async function () {
+            var btn = this;
+            if (btn.getAttribute('data-confirm') !== '1') {
+              btn.setAttribute('data-confirm', '1');
+              btn.textContent = 'Yakin Hapus?';
+              btn.style.background = '#7f1d1d';
+              setTimeout(function () {
+                if (btn.isConnected) {
+                  btn.removeAttribute('data-confirm');
+                  btn.textContent = 'Hapus';
+                  btn.style.background = '';
+                }
+              }, 4000);
+              return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Menghapus...';
+            var d = await client.from('redaksi').delete().eq('id', row.id).select();
+            if (d.error) {
+              btn.disabled = false;
+              btn.textContent = 'Hapus';
+              return showStatus('Gagal menghapus redaksi: ' + d.error.message, 'error');
+            }
+            if (editingRedRow && editingRedRow.id === row.id) resetRedaksiForm();
+            showStatus('Data redaksi berhasil dihapus.', 'success');
+            loadRedaksi();
+          });
+
+          redListEl.appendChild(item);
+        });
+      }
+
+      async function loadRedaksi() {
+        if (!redListEl) return;
+        var res = await client.from('redaksi').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true });
+        if (res.error) {
+          redListEl.innerHTML = '<p style="color:#991b1b;font-size:12.5px;">Tabel <code>redaksi</code> belum dibuat di Supabase. Jalankan SQL terbaru dari <code>supabase-schema.sql</code> di Supabase SQL Editor.</p>';
+          if (redSeedBtn) redSeedBtn.classList.add('hidden');
+          return;
+        }
+        allRedaksi = res.data || [];
+        if (redSeedBtn) {
+          if (allRedaksi.length === 0) redSeedBtn.classList.remove('hidden');
+          else redSeedBtn.classList.add('hidden');
+        }
+        renderRedaksiList();
+      }
+
+      if (redSeedBtn) {
+        redSeedBtn.addEventListener('click', async function () {
+          redSeedBtn.disabled = true;
+          redSeedBtn.textContent = 'Memuat...';
+          var ins = await client.from('redaksi').insert(INITIAL_REDAKSI_SEED).select();
+          redSeedBtn.disabled = false;
+          redSeedBtn.textContent = 'Muat Data Awal Redaksi';
+          if (ins.error) {
+            return showStatus('Gagal memuat data awal redaksi: ' + ins.error.message, 'error');
+          }
+          showStatus('Data awal redaksi berhasil dimuat ke Supabase!', 'success');
+          loadRedaksi();
+        });
+      }
+
+      if (redCancelBtn) redCancelBtn.addEventListener('click', resetRedaksiForm);
+      if (redSearchEl) redSearchEl.addEventListener('input', renderRedaksiList);
+      if (redFilterSecEl) redFilterSecEl.addEventListener('change', renderRedaksiList);
+
+      if (redForm) {
+        redForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var payload = {
+            section: redSectionEl.value,
+            jabatan: redJabatanEl.value.trim(),
+            nama: redNamaEl.value.trim() || '-',
+            keterangan: redKetEl.value.trim()
+          };
+          if (!payload.jabatan) return showStatus('Jabatan / Wilayah wajib diisi.', 'error');
+          redSubmitBtn.disabled = true;
+          redSubmitBtn.textContent = editingRedRow ? 'Menyimpan...' : 'Menambahkan...';
+          try {
+            var res;
+            if (editingRedRow) {
+              res = await client.from('redaksi').update(payload).eq('id', editingRedRow.id).select();
+            } else {
+              payload.sort_order = allRedaksi.length + 100;
+              res = await client.from('redaksi').insert(payload).select();
+            }
+            if (res.error) {
+              return showStatus('Gagal menyimpan redaksi: ' + res.error.message, 'error');
+            }
+            showStatus(editingRedRow ? 'Data redaksi berhasil diperbarui!' : 'Anggota redaksi berhasil ditambahkan!', 'success');
+            resetRedaksiForm();
+            loadRedaksi();
+          } finally {
+            redSubmitBtn.disabled = false;
+            redSubmitBtn.textContent = editingRedRow ? 'Simpan Perubahan' : '+ Tambah Redaksi';
+          }
+        });
+      }
+
+      checkSession();
+            return;
+          }
+
           var finalImages = existingImages.slice();
           for (var p = 0; p < pendingFiles.length; p++) {
             var pFile = pendingFiles[p].file;
-            var ext = (pFile.name.split('.').pop() || 'jpg').toLowerCase();
+            var ext = (pFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
             var filePath = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
             var up = await client.storage.from('article-images').upload(filePath, pFile, {
-              contentType: pFile.type || (ext === 'png' ? 'image/png' : 'image/jpeg'),
+              contentType: pFile.type || 'image/jpeg',
               upsert: false
             });
             if (up.error) {
@@ -1096,6 +1913,7 @@
           } else {
             payload.slug = slugify(title);
             payload.published = true;
+            payload.user_id = activeSession.user.id;
             res = await client.from('articles').insert(payload).select();
           }
           if (res.error) {
@@ -1108,10 +1926,14 @@
           }
 
           var savedRow = (res.data && res.data[0]) || Object.assign({}, payload, { slug: editingRow ? editingRow.slug : payload.slug });
+          if (submitStatusBox) submitStatusBox.classList.add('hidden');
           showStatus(editingRow ? 'Perubahan artikel berhasil disimpan!' : 'Artikel berhasil dipublikasikan!', 'success');
+          if (submitStatusBox) submitStatusBox.classList.add('hidden');
           resetFormMode();
           loadArticles();
           openArticleModal(savedRow, true);
+        } catch (err) {
+          showStatus('Terjadi kesalahan saat publikasi: ' + (err && err.message ? err.message : String(err)), 'error');
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = editingRow ? 'Simpan Perubahan' : 'Publikasikan Artikel';
@@ -1130,6 +1952,7 @@
       var syncEmbedHeight = function () {};
       function closeArticleModal() {
         modalEl.classList.add('hidden');
+        document.body.classList.remove('modal-open');
         syncEmbedHeight();
       }
       modalCloseBtn.addEventListener('click', closeArticleModal);
@@ -1185,7 +2008,8 @@
           '</div>';
 
         if (isPublished && artData.slug) {
-          var shareUrl = window.location.origin + '/berita/' + encodeURIComponent(artData.slug);
+          var shareOrigin = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') ? 'https://mediainfopublik.my.id' : window.location.origin;
+          var shareUrl = shareOrigin + '/berita/' + encodeURIComponent(artData.slug);
           modalFoot.classList.remove('hidden');
           modalFoot.innerHTML =
             '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">' +
@@ -1214,8 +2038,10 @@
           modalFoot.classList.add('hidden');
           modalFoot.innerHTML = '';
         }
+        document.body.classList.add('modal-open');
         modalEl.classList.remove('hidden');
         syncEmbedHeight();
+        setTimeout(syncEmbedHeight, 60);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (isEmbed && window.parent !== window) {
           window.parent.postMessage({ type: 'sr-admin-scroll-top' }, '*');
@@ -1240,11 +2066,13 @@
 
       if (isEmbed && window.parent !== window) {
         syncEmbedHeight = function () {
-          var mainNode = document.querySelector('main');
-          var h = mainNode ? mainNode.scrollHeight : Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+          var h = 0;
           if (modalEl && !modalEl.classList.contains('hidden')) {
             var card = modalEl.querySelector('.modal-card');
-            if (card) h = Math.max(h, card.scrollHeight + 48);
+            h = card ? card.scrollHeight + 32 : modalEl.scrollHeight + 32;
+          } else {
+            var mainNode = document.querySelector('main');
+            h = mainNode ? mainNode.scrollHeight : Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
           }
           window.parent.postMessage({ type: 'sr-admin-height', height: h }, '*');
         };
@@ -1254,6 +2082,237 @@
         window.addEventListener('resize', syncEmbedHeight);
         window.addEventListener('load', syncEmbedHeight);
         setTimeout(syncEmbedHeight, 100);
+      }
+
+      var redListEl = document.getElementById('redaksi-list');
+      var redForm = document.getElementById('redaksi-form');
+      var redSectionEl = document.getElementById('red-section');
+      var redJabatanEl = document.getElementById('red-jabatan');
+      var redNamaEl = document.getElementById('red-nama');
+      var redKetEl = document.getElementById('red-ket');
+      var redSubmitBtn = document.getElementById('red-submit-btn');
+      var redCancelBtn = document.getElementById('red-cancel-btn');
+      var redSearchEl = document.getElementById('red-filter-search');
+      var redFilterSecEl = document.getElementById('red-filter-section');
+      var redSeedBtn = document.getElementById('red-seed-btn');
+      var allRedaksi = [];
+      var editingRedRow = null;
+
+      var RED_SECTION_LABELS = {
+        pusat: 'Pusat',
+        tim_khusus: 'Tim Khusus',
+        perwakilan: 'Perwakilan',
+        lampung: 'Lampung'
+      };
+
+      var INITIAL_REDAKSI_SEED = [
+        { section: 'pusat', jabatan: 'Pimpinan Umum', nama: 'Irarahmadani Rambe', keterangan: '', sort_order: 1 },
+        { section: 'pusat', jabatan: 'Dewan Pembina', nama: 'Torkis Hasibuan • Armen Sunasi Harap', keterangan: '', sort_order: 2 },
+        { section: 'pusat', jabatan: 'Dewan Penasehat', nama: 'Lamudin Regar, S.H.', keterangan: '', sort_order: 3 },
+        { section: 'pusat', jabatan: 'Konsultan Hukum', nama: 'M. Hadi Susanra Lubis', keterangan: '', sort_order: 4 },
+        { section: 'pusat', jabatan: 'Investigasi Lapangan', nama: 'Bismar Siregar, S.E.', keterangan: '', sort_order: 5 },
+        { section: 'pusat', jabatan: 'Redaktur Eksekutif', nama: 'Alpansyah Lubis', keterangan: '', sort_order: 6 },
+        { section: 'pusat', jabatan: 'Redaksi', nama: 'Ibnu Agusmar', keterangan: '', sort_order: 7 },
+        { section: 'pusat', jabatan: 'Wakil Pimpinan Redaksi', nama: '-', keterangan: '', sort_order: 8 },
+        { section: 'pusat', jabatan: 'Koordinator Liputan', nama: 'Willy SH', keterangan: '', sort_order: 9 },
+        { section: 'pusat', jabatan: 'Investigasi Provinsi Sumatera', nama: 'Awan Tanjung', keterangan: '', sort_order: 10 },
+        { section: 'tim_khusus', jabatan: 'Perekrutan Anggota (1)', nama: 'Alpansyah Lubis', keterangan: '', sort_order: 11 },
+        { section: 'tim_khusus', jabatan: 'Perekrutan Anggota (2)', nama: 'Susanto', keterangan: '', sort_order: 12 },
+        { section: 'tim_khusus', jabatan: 'Tim Investigasi', nama: 'Hendra Sitorus', keterangan: '', sort_order: 13 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Kalimantan Timur', nama: 'Lisa Intan', keterangan: 'Kabiro Kota Berau: -', sort_order: 20 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Jakarta Pusat', nama: 'Adi Saputra', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 21 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Jawa Barat', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 22 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Banten', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 23 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Tabasel', nama: '-', keterangan: 'Wartawan: Repenson Sipautar, Hariskon Siregar', sort_order: 24 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Palembang', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 25 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. Muara Enim (Sumsel)', nama: 'Febriansyah', keterangan: 'Wartawan: -', sort_order: 26 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. OKU Selatan', nama: '-', keterangan: 'Wartawan: -', sort_order: 27 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. OKU Timur (Sumsel)', nama: '-', keterangan: 'Wartawan: -', sort_order: 28 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab./Kota OKI (Sumsel)', nama: 'Hamadi, S.E.', keterangan: 'Wartawan: -', sort_order: 29 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Bengkulu', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 30 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Sumatera Utara', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 31 },
+        { section: 'perwakilan', jabatan: 'Kabiro Deli Serdang', nama: '-', keterangan: 'Wartawan: -', sort_order: 32 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Biro Padang Sidempuan', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 33 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Padang Lawas Utara', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 34 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Kabiro Labuhan Batu', nama: '-', keterangan: 'Wartawan: -', sort_order: 35 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Biro Binjai', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 36 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Langkat (Sumut)', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 37 },
+        { section: 'perwakilan', jabatan: 'Kabiro Mandailing Natal (Sumut)', nama: 'Syamsuddin NST', keterangan: 'Wartawan: -', sort_order: 38 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kabupaten Berau', nama: 'Hendra Sitorus', keterangan: '', sort_order: 39 },
+        { section: 'perwakilan', jabatan: 'Kabiro Tapanuli Selatan', nama: '-', keterangan: '', sort_order: 40 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Provinsi Jambi', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 41 },
+        { section: 'perwakilan', jabatan: 'Kabiro Kab. Tanjung Jabung Timur (Jambi)', nama: '-', keterangan: 'Wartawan: -', sort_order: 42 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Provinsi Sumatera Barat', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 43 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Nusa Tenggara Timur', nama: 'Raphael Fahik', keterangan: '', sort_order: 44 },
+        { section: 'perwakilan', jabatan: 'Perwakilan Biro Riau', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 45 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Bandung (Jawa Barat)', nama: 'Deni Erwansyah', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 46 },
+        { section: 'perwakilan', jabatan: 'Kaperwil Provinsi Sulawesi Tengah', nama: '-', keterangan: 'Kabiro: - • Wartawan: -', sort_order: 47 },
+        { section: 'lampung', jabatan: 'Bandar Lampung', nama: 'Wirdani', keterangan: '', sort_order: 60 },
+        { section: 'lampung', jabatan: 'Kota Metro', nama: 'Dian N', keterangan: '', sort_order: 61 },
+        { section: 'lampung', jabatan: 'Lampung Utara', nama: 'Rizal D', keterangan: '', sort_order: 62 },
+        { section: 'lampung', jabatan: 'Lampung Selatan', nama: 'Ardika', keterangan: '', sort_order: 63 },
+        { section: 'lampung', jabatan: 'Lampung Tengah', nama: 'Saputra', keterangan: '', sort_order: 64 },
+        { section: 'lampung', jabatan: 'Lampung Barat', nama: 'Rahman Z', keterangan: '', sort_order: 65 },
+        { section: 'lampung', jabatan: 'Lampung Timur', nama: 'Joko S', keterangan: '', sort_order: 66 },
+        { section: 'lampung', jabatan: 'Tulang Bawang', nama: '-', keterangan: '', sort_order: 67 },
+        { section: 'lampung', jabatan: 'Tulang Bawang Barat', nama: 'Ayu Wandira', keterangan: '', sort_order: 68 },
+        { section: 'lampung', jabatan: 'Way Kanan', nama: 'Ruslan D', keterangan: '', sort_order: 69 },
+        { section: 'lampung', jabatan: 'Pesawaran', nama: 'Jaka V', keterangan: '', sort_order: 70 },
+        { section: 'lampung', jabatan: 'Tanggamus', nama: 'Patra Irawan', keterangan: '', sort_order: 71 },
+        { section: 'lampung', jabatan: 'Pringsewu', nama: 'Nurul Y', keterangan: '', sort_order: 72 },
+        { section: 'lampung', jabatan: 'Mesuji', nama: '-', keterangan: '', sort_order: 73 }
+      ];
+
+      function resetRedaksiForm() {
+        editingRedRow = null;
+        if (redForm) redForm.reset();
+        if (redSubmitBtn) redSubmitBtn.textContent = '+ Tambah Redaksi';
+        if (redCancelBtn) redCancelBtn.classList.add('hidden');
+      }
+
+      function renderRedaksiList() {
+        if (!redListEl) return;
+        var q = (redSearchEl ? redSearchEl.value : '').trim().toLowerCase();
+        var sec = redFilterSecEl ? redFilterSecEl.value : '';
+        var filtered = allRedaksi.filter(function (row) {
+          if (sec && row.section !== sec) return false;
+          if (!q) return true;
+          return (row.jabatan || '').toLowerCase().indexOf(q) !== -1 ||
+            (row.nama || '').toLowerCase().indexOf(q) !== -1 ||
+            (row.keterangan || '').toLowerCase().indexOf(q) !== -1;
+        });
+
+        redListEl.innerHTML = '';
+        if (filtered.length === 0) {
+          redListEl.innerHTML = '<p style="color:#666666;font-size:12.5px;">Belum ada data redaksi yang cocok.</p>';
+          return;
+        }
+        filtered.forEach(function (row) {
+          var item = document.createElement('div');
+          item.className = 'article-item';
+          var secLabel = RED_SECTION_LABELS[row.section] || row.section;
+          item.innerHTML =
+            '<div class="article-info">' +
+              '<div style="margin-bottom:4px;"><span class="badge-pill">' + secLabel + '</span></div>' +
+              '<h4>' + String(row.jabatan || '').replace(/</g, '&lt;') + '</h4>' +
+              '<div class="article-meta"><strong>' + String(row.nama || '-').replace(/</g, '&lt;') + '</strong>' +
+                (row.keterangan ? ' &bull; ' + String(row.keterangan).replace(/</g, '&lt;') : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="article-actions" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
+              '<button class="btn btn-ghost btn-sm" type="button" data-red-edit="' + row.id + '">Edit</button>' +
+              '<button class="btn btn-danger btn-sm" type="button" data-red-del="' + row.id + '">Hapus</button>' +
+            '</div>';
+
+          item.querySelector('[data-red-edit]').addEventListener('click', function () {
+            editingRedRow = row;
+            redSectionEl.value = row.section || 'perwakilan';
+            redJabatanEl.value = row.jabatan || '';
+            redNamaEl.value = row.nama || '';
+            redKetEl.value = row.keterangan || '';
+            redSubmitBtn.textContent = 'Simpan Perubahan';
+            redCancelBtn.classList.remove('hidden');
+            redForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+
+          item.querySelector('[data-red-del]').addEventListener('click', async function () {
+            var btn = this;
+            if (btn.getAttribute('data-confirm') !== '1') {
+              btn.setAttribute('data-confirm', '1');
+              btn.textContent = 'Yakin Hapus?';
+              btn.style.background = '#7f1d1d';
+              setTimeout(function () {
+                if (btn.isConnected) {
+                  btn.removeAttribute('data-confirm');
+                  btn.textContent = 'Hapus';
+                  btn.style.background = '';
+                }
+              }, 4000);
+              return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Menghapus...';
+            var d = await client.from('redaksi').delete().eq('id', row.id).select();
+            if (d.error) {
+              btn.disabled = false;
+              btn.textContent = 'Hapus';
+              return showStatus('Gagal menghapus redaksi: ' + d.error.message, 'error');
+            }
+            if (editingRedRow && editingRedRow.id === row.id) resetRedaksiForm();
+            showStatus('Data redaksi berhasil dihapus.', 'success');
+            loadRedaksi();
+          });
+
+          redListEl.appendChild(item);
+        });
+      }
+
+      async function loadRedaksi() {
+        if (!redListEl) return;
+        var res = await client.from('redaksi').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true });
+        if (res.error) {
+          redListEl.innerHTML = '<p style="color:#991b1b;font-size:12.5px;">Tabel <code>redaksi</code> belum dibuat di Supabase. Jalankan SQL terbaru dari <code>supabase-schema.sql</code> di Supabase SQL Editor.</p>';
+          if (redSeedBtn) redSeedBtn.classList.add('hidden');
+          return;
+        }
+        allRedaksi = res.data || [];
+        if (redSeedBtn) {
+          if (allRedaksi.length === 0) redSeedBtn.classList.remove('hidden');
+          else redSeedBtn.classList.add('hidden');
+        }
+        renderRedaksiList();
+      }
+
+      if (redSeedBtn) {
+        redSeedBtn.addEventListener('click', async function () {
+          redSeedBtn.disabled = true;
+          redSeedBtn.textContent = 'Memuat...';
+          var ins = await client.from('redaksi').insert(INITIAL_REDAKSI_SEED).select();
+          redSeedBtn.disabled = false;
+          redSeedBtn.textContent = 'Muat Data Awal Redaksi';
+          if (ins.error) {
+            return showStatus('Gagal memuat data awal redaksi: ' + ins.error.message, 'error');
+          }
+          showStatus('Data awal redaksi berhasil dimuat ke Supabase!', 'success');
+          loadRedaksi();
+        });
+      }
+
+      if (redCancelBtn) redCancelBtn.addEventListener('click', resetRedaksiForm);
+      if (redSearchEl) redSearchEl.addEventListener('input', renderRedaksiList);
+      if (redFilterSecEl) redFilterSecEl.addEventListener('change', renderRedaksiList);
+
+      if (redForm) {
+        redForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var payload = {
+            section: redSectionEl.value,
+            jabatan: redJabatanEl.value.trim(),
+            nama: redNamaEl.value.trim() || '-',
+            keterangan: redKetEl.value.trim()
+          };
+          if (!payload.jabatan) return showStatus('Jabatan / Wilayah wajib diisi.', 'error');
+          redSubmitBtn.disabled = true;
+          redSubmitBtn.textContent = editingRedRow ? 'Menyimpan...' : 'Menambahkan...';
+          try {
+            var res;
+            if (editingRedRow) {
+              res = await client.from('redaksi').update(payload).eq('id', editingRedRow.id).select();
+            } else {
+              payload.sort_order = allRedaksi.length + 100;
+              res = await client.from('redaksi').insert(payload).select();
+            }
+            if (res.error) {
+              return showStatus('Gagal menyimpan redaksi: ' + res.error.message, 'error');
+            }
+            showStatus(editingRedRow ? 'Data redaksi berhasil diperbarui!' : 'Anggota redaksi berhasil ditambahkan!', 'success');
+            resetRedaksiForm();
+            loadRedaksi();
+          } finally {
+            redSubmitBtn.disabled = false;
+            redSubmitBtn.textContent = editingRedRow ? 'Simpan Perubahan' : '+ Tambah Redaksi';
+          }
+        });
       }
 
       checkSession();

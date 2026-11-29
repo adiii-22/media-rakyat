@@ -83,6 +83,7 @@ function injectMetaTags(html, meta) {
   const imageEsc = escapeHtmlAttr(meta.image);
   const urlEsc = escapeHtmlAttr(meta.url);
   const typeEsc = escapeHtmlAttr(meta.type);
+  const imgType = /\.png(\?|$)/i.test(meta.image) ? 'image/png' : (/\.webp(\?|$)/i.test(meta.image) ? 'image/webp' : 'image/jpeg');
 
   const ogBlock = [
     `<title>${titleEsc}</title>`,
@@ -95,6 +96,9 @@ function injectMetaTags(html, meta) {
     `<meta property="og:site_name" content="Media Info Publik" />`,
     `<meta property="og:image" content="${imageEsc}" />`,
     `<meta property="og:image:secure_url" content="${imageEsc}" />`,
+    `<meta property="og:image:type" content="${imgType}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${titleEsc}" />`,
     `<meta name="twitter:description" content="${descEsc}" />`,
