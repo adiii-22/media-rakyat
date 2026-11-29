@@ -11,7 +11,6 @@
 	<!-- This site is optimized with the Yoast SEO plugin v28.9 - https://yoast.com/product/yoast-seo-wordpress/ -->
 	<title>Media Rakyat Bersuara — Suara Rakyat, Suara Kebenaran</title>
 	<link rel="canonical" href="https://mediarakyatbersuara.web.id/" />
-	<link rel="next" href="/page/2/" />
 	<meta property="og:locale" content="id_ID" />
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content="Media Rakyat Bersuara — Suara Rakyat, Suara Kebenaran" />
@@ -1841,17 +1840,10 @@ body.custom-background { background-color: #F7F5EF; }
         </div>
     
 				                <div class="col col-ten">
-                    <div class="morenews-pagination">
-                        
+                    <div class="morenews-pagination" style="display:none;">
 	<nav class="navigation pagination" aria-label="Paginasi pos">
 		<h2 class="screen-reader-text">Paginasi pos</h2>
-		<div class="nav-links"><span aria-current="page" class="page-numbers current">1</span>
-<a class="page-numbers" href="/page/2/">2</a>
-<a class="page-numbers" href="/page/3/">3</a>
-<a class="page-numbers" href="/page/4/">4</a>
-<span class="page-numbers dots">&hellip;</span>
-<a class="page-numbers" href="/page/182/">182</a>
-<a class="next page-numbers" href="/page/2/">Next</a></div>
+		<div class="nav-links"></div>
 	</nav>                    </div>
                 </div>
                 <!--</div>-->
@@ -2180,6 +2172,12 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
 (async function () {
   var params = new URLSearchParams(window.location.search || '');
   var rawPath = (params.get('p') || window.location.pathname || '/').trim();
+  var pageMatch = rawPath.match(/^\/page\/(\d+)\/?$/);
+  if (pageMatch) {
+    rawPath = '/';
+  }
+  var currentPage = Math.max(1, parseInt(params.get('page') || (pageMatch ? pageMatch[1] : '1'), 10) || 1);
+  var PER_PAGE = 4;
   var beritaSlug = (params.get('berita') || '').trim();
   var path = beritaSlug
     ? '/' + beritaSlug.replace(/^\/+|\/+$/g, '') + '/'
@@ -2465,11 +2463,46 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
     }
   });
 
+  var articles = mainEl ? Array.from(mainEl.querySelectorAll('article.latest-posts-list')) : [];
+
   if (path === '/' && !searchQuery) {
+    var pagWrap = document.querySelector('.morenews-pagination');
+    var navLinks = pagWrap ? pagWrap.querySelector('.nav-links') : null;
+    var totalArticles = articles.length;
+    var totalPages = Math.ceil(totalArticles / PER_PAGE);
+    if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+
+    if (totalPages <= 1) {
+      if (pagWrap) pagWrap.style.display = 'none';
+    } else {
+      var startIdx = (currentPage - 1) * PER_PAGE;
+      var endIdx = startIdx + PER_PAGE;
+      articles.forEach(function (art, idx) {
+        art.style.display = (idx >= startIdx && idx < endIdx) ? '' : 'none';
+      });
+      if (pagWrap && navLinks) {
+        var linksHtml = '';
+        if (currentPage > 1) {
+          var prevHref = (currentPage - 1 === 1) ? '/' : '/?page=' + (currentPage - 1);
+          linksHtml += '<a class="prev page-numbers" href="' + prevHref + '">Prev</a>';
+        }
+        for (var p = 1; p <= totalPages; p++) {
+          if (p === currentPage) {
+            linksHtml += '<span aria-current="page" class="page-numbers current">' + p + '</span>';
+          } else {
+            var pHref = (p === 1) ? '/' : '/?page=' + p;
+            linksHtml += '<a class="page-numbers" href="' + pHref + '">' + p + '</a>';
+          }
+        }
+        if (currentPage < totalPages) {
+          linksHtml += '<a class="next page-numbers" href="/?page=' + (currentPage + 1) + '">Next</a>';
+        }
+        navLinks.innerHTML = linksHtml;
+        pagWrap.style.display = '';
+      }
+    }
     return;
   }
-
-  var articles = mainEl ? Array.from(mainEl.querySelectorAll('article.latest-posts-list')) : [];
 
   function makeBanner(title, subtitle) {
     var box = document.createElement('div');
