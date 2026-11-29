@@ -357,9 +357,33 @@
               '<button class="btn btn-danger" type="button" data-del="' + row.id + '" style="padding:6px 12px;font-size:12px;">Hapus</button>' +
             '</div>';
           item.querySelector('[data-del]').addEventListener('click', async function () {
-            if (!confirm('Hapus artikel "' + row.title + '"?')) return;
-            var d = await client.from('articles').delete().eq('id', row.id);
-            if (d.error) return showStatus('Gagal menghapus: ' + d.error.message, 'error');
+            var btn = this;
+            if (btn.getAttribute('data-confirm') !== '1') {
+              btn.setAttribute('data-confirm', '1');
+              btn.textContent = 'Yakin Hapus?';
+              btn.style.background = '#7f1d1d';
+              setTimeout(function () {
+                if (btn.isConnected) {
+                  btn.removeAttribute('data-confirm');
+                  btn.textContent = 'Hapus';
+                  btn.style.background = '';
+                }
+              }, 4000);
+              return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Menghapus...';
+            var d = await client.from('articles').delete().eq('id', row.id).select();
+            if (d.error) {
+              btn.disabled = false;
+              btn.textContent = 'Hapus';
+              return showStatus('Gagal menghapus: ' + d.error.message, 'error');
+            }
+            if (!d.data || d.data.length === 0) {
+              btn.disabled = false;
+              btn.textContent = 'Hapus';
+              return showStatus('Gagal menghapus: Artikel tidak ditemukan atau tidak memiliki izin.', 'error');
+            }
             showStatus('Artikel berhasil dihapus.', 'success');
             loadArticles();
           });
