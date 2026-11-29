@@ -3331,15 +3331,14 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
     redWrap.className = 'sr-about-page';
 
     var pusatList = [
+      { role: 'Konsultan Hukum', name: 'M. Hadi Susanra Lubis' },
       { role: 'Dewan Pembina', name: 'Torkis Hasibuan &bull; Armen Sunasi Harap' },
       { role: 'Dewan Penasehat', name: 'Lamudin Regar, S.H.' },
-      { role: 'Konsultan Hukum', name: 'M. Hadi Susanra Lubis' },
       { role: 'Investigasi Lapangan', name: 'Bismar Siregar, S.E.' },
       { role: 'Redaktur Eksekutif', name: 'Alpansyah Lubis' },
       { role: 'Redaksi', name: 'Ibnu Agusmar' },
       { role: 'Wakil Pimpinan Redaksi', name: '-' },
-      { role: 'Koordinator Liputan', name: 'Willy SH' },
-      { role: 'Investigasi Provinsi Sumatera', name: 'Awan Tanjung' }
+      { role: 'Koordinator Liputan', name: 'Willy SH' }
     ];
 
     var perwakilanList = [
@@ -3464,11 +3463,12 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
             '<div class="sr-red-sec-title">Perwakilan Provinsi &amp; Biro Daerah</div>' +
             '<div class="sr-red-grid">' + perwakilanHtml + '</div>' +
           '</div>' +
-
-          '<div class="sr-red-sec">' +
-            '<div class="sr-red-sec-title">Perwakilan Kabiro Kabupaten/Kota Provinsi Lampung</div>' +
-            '<div class="sr-red-list">' + lampungHtml + '</div>' +
-          '</div>' +
+          (lpList.length ? (
+            '<div class="sr-red-sec">' +
+              '<div class="sr-red-sec-title">Perwakilan Kabiro Kabupaten/Kota Provinsi Lampung</div>' +
+              '<div class="sr-red-list">' + lampungHtml + '</div>' +
+            '</div>'
+          ) : '') +
         '</div>';
     }
 
@@ -3481,24 +3481,68 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
         var redClient = window.supabase.createClient(sbUrl, sbKey);
         redClient.from('redaksi').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }).then(function (r) {
           if (r && !r.error && Array.isArray(r.data) && r.data.length > 0) {
-            var pTop = 'Irarahmadani Rambe';
-            var pDyn = [];
+            var pTopNames = [];
+            var pusatMap = {};
+            var pusatOrder = [];
             var tkDyn = [];
             var pwDyn = [];
             var lpDyn = [];
+            var parseMeta = function (ket) {
+              var raw = String(ket || '').trim();
+              if (raw.charAt(0) === '{') {
+                try {
+                  var o = JSON.parse(raw);
+                  return {
+                    pos: String(o.pos || '').trim(),
+                    kabiro: String(o.kabiro || '').trim(),
+                    wartawan: String(o.wartawan || '').trim()
+                  };
+                } catch (_) {}
+              }
+              return { pos: raw, kabiro: '', wartawan: '' };
+            };
+            var escSub = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
             r.data.forEach(function (row) {
+              var jab = String(row.jabatan || '').trim();
+              var nm = String(row.nama || '-').trim();
               if (row.section === 'pusat') {
-                if (String(row.jabatan || '').toLowerCase() === 'pimpinan umum') pTop = row.nama || '-';
-                else pDyn.push({ role: row.jabatan, name: row.nama || '-' });
+                if (jab.toLowerCase() === 'pimpinan umum') {
+                  pTopNames.push(nm);
+                } else {
+                  var key = jab.toLowerCase();
+                  if (!pusatMap[key]) {
+                    pusatMap[key] = { role: jab, names: [] };
+                    pusatOrder.push(key);
+                  }
+                  pusatMap[key].names.push(nm);
+                }
               } else if (row.section === 'tim_khusus') {
-                tkDyn.push({ role: row.jabatan, name: row.nama || '-' });
+                tkDyn.push({ role: row.keterangan || jab || 'Tim Khusus', name: nm });
               } else if (row.section === 'perwakilan') {
-                pwDyn.push({ wilayah: row.jabatan, nama: row.nama || '-', sub: row.keterangan || '' });
+                var mPw = parseMeta(row.keterangan);
+                var subParts = [];
+                if (mPw.kabiro) subParts.push('Kabiro: ' + escSub(mPw.kabiro));
+                if (mPw.wartawan) subParts.push('Wartawan: ' + escSub(mPw.wartawan));
+                pwDyn.push({
+                  wilayah: (mPw.pos ? mPw.pos + ' ' : '') + jab,
+                  nama: nm,
+                  sub: subParts.join(' &bull; ')
+                });
               } else if (row.section === 'lampung') {
-                lpDyn.push({ kota: row.jabatan, nama: row.nama || '-' });
+                var mLp = parseMeta(row.keterangan);
+                var lpExtra = [];
+                if (mLp.kabiro && mLp.kabiro !== '-') lpExtra.push('Kabiro: ' + mLp.kabiro);
+                if (mLp.wartawan && mLp.wartawan !== '-') lpExtra.push('Wartawan: ' + mLp.wartawan);
+                lpDyn.push({
+                  kota: jab + (mLp.pos && mLp.pos.toLowerCase() !== 'kabiro' ? ' (' + mLp.pos + ')' : ''),
+                  nama: nm + (lpExtra.length ? ' • ' + lpExtra.join(' • ') : '')
+                });
               }
             });
-            renderRedaksiView(pTop, pDyn, tkDyn, pwDyn, lpDyn);
+            var pDyn = pusatOrder.map(function (k) {
+              return { role: pusatMap[k].role, name: pusatMap[k].names.join(' &bull; ') };
+            });
+            renderRedaksiView(pTopNames.length ? pTopNames.join(' • ') : 'Irarahmadani Rambe', pDyn, tkDyn, pwDyn, lpDyn);
           }
         });
       } catch (_) {}
