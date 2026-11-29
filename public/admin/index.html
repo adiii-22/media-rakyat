@@ -525,40 +525,9 @@
       <div class="grid-2">
         <div class="card sticky-form" style="padding: 28px;">
           <form id="article-form">
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px;">
-              <div id="art-categories" class="cat-grid" style="margin-bottom:0;flex:1 1 auto;">
-                <label class="cat-chip"><input type="checkbox" name="art-cat" value="Kabar Daerah|kabar-daerah" /> Kabar Daerah</label>
-                <label class="cat-chip"><input type="checkbox" name="art-cat" value="Nasional|nasional" checked /> Nasional</label>
-                <label class="cat-chip"><input type="checkbox" name="art-cat" value="Internasional|internasional" /> Internasional</label>
-                <label class="cat-chip"><input type="checkbox" name="art-cat" value="Hukum|hukum" /> Hukum</label>
-                <label class="cat-chip"><input type="checkbox" name="art-cat" value="Olahraga|olahraga" /> Olahraga</label>
-                <label class="cat-chip"><input type="checkbox" name="art-cat" value="Pendidikan|pendidikan" /> Pendidikan</label>
-                <label class="cat-chip"><input type="checkbox" name="art-cat" value="Ekonomi|ekonomi" /> Ekonomi</label>
-                <label class="cat-chip"><input type="checkbox" name="art-cat" value="Opini|opini" /> Opini</label>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                <button type="button" id="cancel-edit-btn" class="btn btn-ghost btn-sm hidden">Batal Edit</button>
-                <button type="button" id="preview-btn" class="btn btn-ghost btn-sm" style="border-color:var(--navy);color:var(--navy);"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</button>
-              </div>
-            </div>
-
-            <textarea id="art-title" class="detail-editor-title" required placeholder="Tulis judul berita di sini..."></textarea>
-
-            <div>
-              <input id="art-date" class="detail-editor-date" type="date" required />
-            </div>
-
-            <div style="display:flex;align-items:center;gap:9px;margin:0 0 16px;">
-              <div style="width:32px;height:32px;border-radius:50%;background:#9CA3AF;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-              </div>
-              <div style="min-width:0;">
-                <div style="font-size:9px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#780000;line-height:1.2;">JURNALIS</div>
-                <div style="display:flex;align-items:center;gap:5px;margin-top:1px;">
-                  <input id="art-author" class="detail-editor-author" type="text" placeholder="Nama jurnalis / penulis..." required />
-                  <span style="width:13px;height:13px;border-radius:50%;background:#C00000;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:700;flex-shrink:0;">&#10003;</span>
-                </div>
-              </div>
+            <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-bottom:12px;">
+              <button type="button" id="cancel-edit-btn" class="btn btn-ghost btn-sm hidden">Batal Edit</button>
+              <button type="button" id="preview-btn" class="btn btn-ghost btn-sm" style="border-color:var(--navy);color:var(--navy);"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</button>
             </div>
 
             <div id="photo-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload foto artikel">
@@ -575,7 +544,11 @@
               <div id="photo-preview-grid" class="preview-grid"></div>
             </div>
 
-            <textarea id="art-content" class="detail-editor-content" required placeholder="Tulis isi berita lengkap di sini..."></textarea>
+            <div id="detected-title-preview" class="hidden" style="margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--navy);background:#F8FAFC;border-radius:4px;font-size:12px;color:#333333;">
+              <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#780000;display:block;margin-bottom:2px;">Judul Terdeteksi</span>
+              <strong id="detected-title-text" style="font-size:14px;line-height:1.35;display:block;"></strong>
+            </div>
+            <textarea id="art-content" class="detail-editor-content" required placeholder="Tulis disini"></textarea>
 
             <button class="btn" type="submit" id="submit-btn" style="width:100%;">Publikasikan Artikel</button>
           </form>
@@ -632,11 +605,8 @@
       var authSection = document.getElementById('auth-section');
       var dashSection = document.getElementById('dashboard-section');
       var logoutBtn = document.getElementById('logout-btn');
-      var dateInput = document.getElementById('art-date');
       var fileInput = document.getElementById('art-image-file');
       var previewWrap = document.getElementById('photo-preview');
-
-      dateInput.value = new Date().toISOString().slice(0, 10);
 
       function showStatus(msg, type) {
         statusBox.textContent = msg;
@@ -804,29 +774,108 @@
       var searchInput = document.getElementById('filter-search');
       var catFilter = document.getElementById('filter-category');
 
-      var titleInput = document.getElementById('art-title');
       var contentInput = document.getElementById('art-content');
+      var detectedTitleBox = document.getElementById('detected-title-preview');
+      var detectedTitleText = document.getElementById('detected-title-text');
+      var userEditedCategories = false;
+
+      var CATEGORY_KEYWORDS = {
+        'kabar-daerah': ['kabupaten', 'kota', 'kecamatan', 'desa', 'kelurahan', 'camat', 'bupati', 'walikota', 'wali kota', 'gubernur', 'pemkab', 'pemkot', 'pemprov', 'daerah', 'sumut', 'sumsel', 'lampung', 'jabar', 'jatim', 'jateng', 'banten', 'riau', 'jambi', 'bengkulu', 'kaltim', 'berau', 'ntt', 'sulteng', 'tabagsel', 'tapanuli', 'mandailing', 'deli serdang', 'binjai', 'langkat', 'labuhan batu', 'padang', 'palembang', 'bandung', 'way kanan', 'pringsewu', 'tanggamus', 'pesawaran', 'mesuji', 'muara enim', 'medan', 'bandar lampung'],
+        'internasional': ['internasional', 'dunia', 'luar negeri', 'pbb', 'asean', 'amerika', 'china', 'tiongkok', 'rusia', 'ukraina', 'palestina', 'israel', 'gaza', 'eropa', 'jepang', 'korea', 'malaysia', 'singapura', 'australia', 'timur tengah', 'duta besar', 'kedubes'],
+        'hukum': ['hukum', 'polisi', 'polres', 'polda', 'polsek', 'kapolres', 'kapolda', 'tni', 'kejaksaan', 'kejari', 'kejati', 'kpk', 'pengadilan', 'hakim', 'jaksa', 'pidana', 'kriminal', 'tersangka', 'terdakwa', 'ditangkap', 'narkoba', 'berantas narkoba', 'sabu', 'ganja', 'korupsi', 'suap', 'pencurian', 'pembunuhan', 'penganiayaan', 'undang-undang', 'kuasa hukum', 'pengacara', 'advokat', 'bnn'],
+        'olahraga': ['olahraga', 'sepak bola', 'sepakbola', 'timnas', 'liga', 'pssi', 'fifa', 'badminton', 'bulutangkis', 'basket', 'voli', 'futsal', 'atlet', 'pertandingan', 'turnamen', 'juara', 'medali', 'stadion', 'pelatih', 'sea games', 'olimpiade', 'motogp'],
+        'pendidikan': ['pendidikan', 'sekolah', 'sdn', 'smp', 'sma', 'smk', 'madrasah', 'guru', 'kepala sekolah', 'siswa', 'murid', 'pelajar', 'mahasiswa', 'kampus', 'universitas', 'rektor', 'dosen', 'kuliah', 'beasiswa', 'kurikulum', 'disdik', 'kemendikbud', 'pesantren'],
+        'ekonomi': ['ekonomi', 'bisnis', 'keuangan', 'rupiah', 'inflasi', 'harga', 'sembako', 'pasar', 'umkm', 'investasi', 'saham', 'bank', 'ojk', 'pajak', 'apbn', 'apbd', 'ekspor', 'impor', 'industri', 'perdagangan', 'pertanian', 'sawit', 'tambang', 'energi', 'bbm'],
+        'opini': ['opini', 'tajuk', 'editorial', 'kolom', 'sudut pandang', 'refleksi', 'catatan redaksi', 'pendapat'],
+        'nasional': ['nasional', 'indonesia', 'presiden', 'wapres', 'dpr', 'mpr', 'dpd', 'menteri', 'kementerian', 'jakarta', 'ikn', 'nusantara', 'pemerintah pusat', 'knpi']
+      };
+
+      function detectCategorySlugs(title, content) {
+        var tLow = ' ' + String(title || '').toLowerCase() + ' ';
+        var cLow = ' ' + String(content || '').toLowerCase() + ' ';
+        var scores = [];
+        Object.keys(CATEGORY_KEYWORDS).forEach(function (slug) {
+          var score = 0;
+          CATEGORY_KEYWORDS[slug].forEach(function (kw) {
+            var re = new RegExp('(?:^|[^a-z0-9])' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|[^a-z0-9])', 'i');
+            if (re.test(tLow)) score += 3;
+            if (re.test(cLow)) score += 1;
+          });
+          if (score > 0) scores.push({ slug: slug, score: score });
+        });
+        scores.sort(function (a, b) { return b.score - a.score; });
+        if (scores.length === 0) return ['nasional'];
+        var topScore = scores[0].score;
+        var picked = scores.filter(function (s, idx) {
+          return idx === 0 || (idx < 3 && s.score >= Math.max(2, Math.floor(topScore * 0.5)));
+        }).map(function (s) { return s.slug; });
+        return picked;
+      }
+
+      var CATEGORY_NAMES = {
+        'kabar-daerah': 'Kabar Daerah',
+        'nasional': 'Nasional',
+        'internasional': 'Internasional',
+        'hukum': 'Hukum',
+        'olahraga': 'Olahraga',
+        'pendidikan': 'Pendidikan',
+        'ekonomi': 'Ekonomi',
+        'opini': 'Opini'
+      };
+
+      function getAutoCategories(title, content) {
+        return detectCategorySlugs(title, content).map(function (slug) {
+          return { name: CATEGORY_NAMES[slug] || 'Nasional', slug: slug };
+        });
+      }
+
+      function parseUnifiedArticle(raw) {
+        var lines = String(raw || '').replace(/\r\n/g, '\n').split('\n');
+        var firstIdx = -1;
+        for (var i = 0; i < lines.length; i++) {
+          if (lines[i].trim()) { firstIdx = i; break; }
+        }
+        if (firstIdx === -1) return { title: '', content: '' };
+        var title = lines[firstIdx].trim().replace(/^(?:judul|title)\s*:\s*/i, '').trim();
+        var bodyLines = lines.slice(firstIdx + 1);
+        while (bodyLines.length > 0 && !bodyLines[0].trim()) bodyLines.shift();
+        if (bodyLines.length > 0) {
+          bodyLines[0] = bodyLines[0].replace(/^(?:isi(?:\s+berita)?|berita|content)\s*:\s*/i, '');
+        }
+        var content = bodyLines.join('\n').trim();
+        return { title: title, content: content };
+      }
+
+      function updateDetectedTitle() {
+        if (!detectedTitleBox || !detectedTitleText) return;
+        var parsed = parseUnifiedArticle(contentInput.value);
+        if (parsed.title) {
+          detectedTitleText.textContent = parsed.title;
+          detectedTitleBox.classList.remove('hidden');
+        } else {
+          detectedTitleText.textContent = '';
+          detectedTitleBox.classList.add('hidden');
+        }
+      }
 
       function autoResizeField(el) {
         if (!el) return;
         el.style.height = 'auto';
         el.style.height = el.scrollHeight + 'px';
       }
-      titleInput.addEventListener('input', function () { autoResizeField(this); });
-      contentInput.addEventListener('input', function () { autoResizeField(this); });
+      contentInput.addEventListener('input', function () {
+        autoResizeField(this);
+        updateDetectedTitle();
+      });
 
       function resetFormMode() {
         editingRow = null;
         existingImages = [];
         pendingFiles = [];
         document.getElementById('article-form').reset();
-        dateInput.value = new Date().toISOString().slice(0, 10);
-        document.querySelectorAll('#art-categories input[name="art-cat"]').forEach(function (cb) {
-          cb.checked = cb.value === 'Nasional|nasional';
-        });
         renderPhotoGallery();
-        titleInput.style.height = '';
         contentInput.style.height = '';
+        updateDetectedTitle();
         submitBtn.textContent = 'Publikasikan Artikel';
         cancelEditBtn.classList.add('hidden');
       }
@@ -837,23 +886,12 @@
         existingImages = (Array.isArray(row.images) && row.images.length > 0)
           ? row.images.slice()
           : (row.image_url ? [row.image_url] : []);
-        dateInput.value = (row.created_at || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
-        titleInput.value = row.title || '';
-        document.getElementById('art-author').value = row.author || '';
-        contentInput.value = row.content || '';
-
-        var slugs = Array.isArray(row.category_slugs) && row.category_slugs.length > 0
-          ? row.category_slugs
-          : [row.category_slug || 'nasional'];
-        document.querySelectorAll('#art-categories input[name="art-cat"]').forEach(function (cb) {
-          var s = cb.value.split('|')[1];
-          cb.checked = slugs.indexOf(s) !== -1;
-        });
+        contentInput.value = (row.title || '') + (row.content ? '\n\n' + row.content : '');
 
         fileInput.value = '';
         renderPhotoGallery();
-        autoResizeField(titleInput);
         autoResizeField(contentInput);
+        updateDetectedTitle();
 
         submitBtn.textContent = 'Simpan Perubahan';
         cancelEditBtn.classList.remove('hidden');
@@ -982,17 +1020,17 @@
 
       document.getElementById('article-form').addEventListener('submit', async function (e) {
         e.preventDefault();
-        var dateVal = dateInput.value;
-        var title = document.getElementById('art-title').value.trim();
-        var author = document.getElementById('art-author').value.trim();
-        var selectedCats = Array.from(document.querySelectorAll('#art-categories input[name="art-cat"]:checked')).map(function (cb) {
-          var parts = cb.value.split('|');
-          return { name: parts[0], slug: parts[1] };
-        });
-        if (selectedCats.length === 0) {
-          return showStatus('Pilih minimal 1 kategori.', 'error');
+        var parsedArt = parseUnifiedArticle(contentInput.value);
+        var title = parsedArt.title;
+        var author = (editingRow && editingRow.author) ? editingRow.author : 'Redaksi';
+        var content = parsedArt.content;
+        var selectedCats = getAutoCategories(title, content);
+        if (!title) {
+          return showStatus('Judul berita belum terdeteksi. Tulis judul pada baris pertama.', 'error');
         }
-        var content = document.getElementById('art-content').value.trim();
+        if (!content) {
+          return showStatus('Isi berita belum ada. Tulis isi berita di baris berikutnya setelah judul.', 'error');
+        }
 
         if (!editingRow && existingImages.length + pendingFiles.length === 0) {
           return showStatus('Silakan pilih minimal 1 foto (JPG atau PNG).', 'error');
@@ -1031,7 +1069,7 @@
             images: finalImages,
             excerpt: content.slice(0, 160) + (content.length > 160 ? '...' : ''),
             content: content,
-            created_at: new Date(dateVal + 'T08:00:00+07:00').toISOString()
+            created_at: (editingRow && editingRow.created_at) ? editingRow.created_at : new Date().toISOString()
           };
 
           var res;
@@ -1134,7 +1172,7 @@
           modalFoot.innerHTML =
             '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">' +
               '<span style="font-size:11px;font-weight:700;letter-spacing:0.6px;color:#666666;text-transform:uppercase;margin-right:2px;">BAGIKAN:</span>' +
-              '<a href="https://wa.me/?text=' + encodeURIComponent((artData.title || '') + ' ' + shareUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke WhatsApp" style="width:32px;height:32px;border-radius:50%;background:#FFFFFF;border:1px solid #D1D5DB;color:#333333;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">' +
+              '<a href="https://wa.me/?text=' + encodeURIComponent((artData.title || '') + '\n' + shareUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke WhatsApp" style="width:32px;height:32px;border-radius:50%;background:#FFFFFF;border:1px solid #D1D5DB;color:#333333;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">' +
                 '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.07c-.24.68-1.4 1.3-1.94 1.38-.49.07-1.12.1-1.8-.11-.42-.13-.95-.31-1.64-.61-2.88-1.25-4.76-4.15-4.9-4.34-.14-.19-1.17-1.56-1.17-2.97 0-1.41.74-2.1 1-2.39.26-.29.57-.36.76-.36h.55c.18 0 .41-.07.64.49.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.67.79 1.96.93.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/></svg>' +
               '</a>' +
               '<a href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke Facebook" style="width:32px;height:32px;border-radius:50%;background:#FFFFFF;border:1px solid #D1D5DB;color:#333333;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">' +
@@ -1164,18 +1202,16 @@
 
       if (previewBtn) {
         previewBtn.addEventListener('click', function () {
-          var selectedCats = Array.from(document.querySelectorAll('#art-categories input[name="art-cat"]:checked')).map(function (cb) {
-            var parts = cb.value.split('|');
-            return { name: parts[0], slug: parts[1] };
-          });
+          var parsedPrev = parseUnifiedArticle(contentInput.value);
+          var selectedCats = getAutoCategories(parsedPrev.title, parsedPrev.content);
           var firstImg = existingImages[0] || (pendingFiles[0] ? pendingFiles[0].dataUrl : '');
           openArticleModal({
-            title: titleInput.value.trim(),
-            author: document.getElementById('art-author').value.trim(),
-            content: contentInput.value.trim(),
+            title: parsedPrev.title,
+            author: (editingRow && editingRow.author) ? editingRow.author : 'Redaksi',
+            content: parsedPrev.content,
             categories: selectedCats.length ? selectedCats : [{ name: 'Nasional', slug: 'nasional' }],
             image_url: firstImg,
-            created_at: new Date((dateInput.value || new Date().toISOString().slice(0, 10)) + 'T08:00:00+07:00').toISOString()
+            created_at: (editingRow && editingRow.created_at) ? editingRow.created_at : new Date().toISOString()
           }, false);
         });
       }
