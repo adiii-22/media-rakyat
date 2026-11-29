@@ -3,32 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Redaksi — Media Rakyat Bersuara</title>
+  <title>Admin Redaksi — Media Info Publik</title>
   <link rel="icon" href="/assets/logo-media-rakyat-bersuara.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <script src="/assets/supabase-config.js?v=2"></script>
   <style>
     :root {
-      --bg: #F7F5EF;
+      --bg: #F5F5F5;
       --card: #FFFFFF;
-      --navy: #111E3C;
-      --deep-navy: #0B1738;
-      --gold: #DDBB64;
-      --gold-hover: #CDA144;
-      --text: #343A46;
-      --muted: #777777;
-      --border: #E5E2DA;
+      --navy: #780000;
+      --deep-navy: #5A0000;
+      --gold: #C00000;
+      --gold-hover: #9E0000;
+      --text: #333333;
+      --muted: #666666;
+      --border: #E0E0E0;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
     }
     header {
       background: var(--navy);
-      color: #F7F5EF;
+      border-bottom: 3px solid var(--gold);
+      color: #FFFFFF;
       padding: 12px 24px;
       display: flex;
       align-items: center;
@@ -40,11 +41,11 @@
       align-items: center;
       gap: 12px;
       text-decoration: none;
-      color: #F7F5EF;
+      color: #FFFFFF;
     }
-    .brand img { height: 42px; width: auto; }
+    .brand img { height: 42px; width: auto; border-radius: 4px; background: #FFFFFF; padding: 2px; }
     .brand strong { font-size: 16px; display: block; }
-    .brand span { font-size: 12px; color: var(--gold); }
+    .brand span { font-size: 12px; color: #FFD6D6; }
     .header-actions { display: flex; gap: 10px; align-items: center; }
     .btn {
       display: inline-flex;
@@ -55,29 +56,32 @@
       border-radius: 4px;
       border: 1px solid var(--gold);
       background: var(--gold);
-      color: var(--navy);
+      color: #FFFFFF;
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
     .btn:hover { background: var(--gold-hover); border-color: var(--gold-hover); }
     .btn-outline {
       background: transparent;
-      color: #F7F5EF;
-      border-color: rgba(247,245,239,0.35);
+      color: #FFFFFF;
+      border-color: rgba(255,255,255,0.4);
     }
-    .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: var(--gold); color: var(--gold); }
+    .btn-outline:hover { background: rgba(255,255,255,0.12); border-color: #FFFFFF; color: #FFFFFF; }
     .btn-danger {
-      background: #b91c1c;
-      border-color: #b91c1c;
+      background: #991b1b;
+      border-color: #991b1b;
       color: #fff;
     }
-    .btn-danger:hover { background: #991b1b; border-color: #991b1b; }
+    .btn-danger:hover { background: #7f1d1d; border-color: #7f1d1d; }
     main { max-width: 1120px; margin: 28px auto; padding: 0 18px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
       padding: 24px;
       margin-bottom: 22px;
     }
@@ -90,9 +94,42 @@
     @media (max-width: 860px) {
       .grid-2 { grid-template-columns: 1fr; }
     }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .cat-chip {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      margin: 0;
+      transition: all 0.15s ease;
+      border-radius: 4px;
+      user-select: none;
+    }
+    .cat-chip input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      margin: 0;
+      pointer-events: none;
+    }
     label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--navy);
       margin-bottom: 6px;
@@ -102,20 +139,107 @@
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 4px;
-      font-size: 14px;
+      font-size: 12px;
       color: var(--text);
       background: #fff;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
       font-family: inherit;
+      outline: none;
     }
-    textarea { min-height: 170px; resize: vertical; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: -8px; margin-bottom: 14px; }
-    .preview-wrap { margin-bottom: 14px; }
-    .preview-wrap img { max-width: 100%; max-height: 200px; border: 1px solid var(--border); border-radius: 4px; display: block; }
+    input[type="text"]:focus, input[type="password"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(192, 0, 0, 0.12);
+    }
+    textarea { min-height: 180px; line-height: 1.55; resize: vertical; overflow-y: hidden; }
+    #art-title {
+      font-size: 12px;
+      font-weight: 400;
+      padding: 10px 12px;
+      min-height: 54px;
+      line-height: 1.45;
+      resize: vertical;
+      overflow-y: hidden;
+    }
+    .preview-wrap { margin-bottom: 20px; }
+    .dropzone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px 16px;
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 6px;
+      background: #F8FAFC;
+      color: #475569;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 18px;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .dropzone:hover,
+    .dropzone.is-dragover {
+      border-color: var(--gold);
+      background: #FFF5F5;
+      color: var(--navy);
+    }
+    .dropzone-link {
+      color: #2563EB;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .preview-item {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #F5F5F5;
+      aspect-ratio: 4 / 3;
+    }
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .preview-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(153, 27, 27, 0.9);
+      color: #FFFFFF;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .preview-main-badge {
+      position: absolute;
+      left: 4px;
+      bottom: 4px;
+      background: var(--gold);
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 2px;
+    }
     .alert {
       padding: 12px 14px;
       border-radius: 4px;
-      font-size: 13px;
+      font-size: 12px;
       margin-bottom: 16px;
       border: 1px solid var(--border);
       background: #fffbeb;
@@ -141,18 +265,86 @@
       flex-shrink: 0;
     }
     .article-info { flex: 1; min-width: 0; }
-    .article-item h4 { margin: 0 0 4px; color: var(--navy); font-size: 15px; }
-    .article-meta { font-size: 12px; color: var(--muted); }
+    .article-item h4 { margin: 0 0 4px; color: var(--navy); font-size: 13.5px; line-height: 1.38; }
+    .article-meta { font-size: 11.5px; color: var(--muted); }
     .article-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .cat-chip:hover { border-color: var(--navy); background: #FFF5F5; color: var(--navy); }
+    .cat-chip:has(input:checked) {
+      background: #780000;
+      border-color: #780000;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(120, 0, 0, 0.25);
+    }
+    .headline-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #FAFAFA;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+    .headline-box:has(input:checked) {
+      background: #FFF1F2;
+      border-color: var(--gold);
+    }
+    .headline-box input { width: auto; margin: 0; accent-color: var(--gold); }
+    .headline-box strong { display: block; font-size: 13px; color: var(--navy); }
+    .headline-box small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+    .list-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .list-toolbar input[type="text"],
+    .list-toolbar select {
+      margin-bottom: 0;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .list-toolbar input[type="text"] { flex: 1 1 160px; }
+    .list-toolbar select { flex: 0 0 150px; }
+    .articles-scroll { max-height: 760px; overflow-y: auto; padding-right: 4px; }
+    .badge-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #FEE2E2;
+      color: #991B1B;
+      margin-right: 4px;
+      margin-bottom: 3px;
+    }
+    .badge-pill.is-hl { background: var(--navy); color: #FFFFFF; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+    .btn-ghost {
+      background: #F3F4F6;
+      border-color: #D1D5DB;
+      color: #333333;
+    }
+    .btn-ghost:hover { background: #E5E7EB; border-color: #9CA3AF; }
+    @media (min-width: 861px) {
+      .sticky-form { position: sticky; top: 18px; align-self: start; }
+    }
+    @media (max-width: 640px) {
+      .stats-bar { grid-template-columns: 1fr; gap: 10px; }
+      .article-item { flex-direction: column; }
+      .article-actions { width: 100%; justify-content: flex-start !important; }
+    }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <header>
     <a href="/" class="brand">
-      <img src="/assets/logo-media-rakyat-bersuara.png" alt="Media Rakyat Bersuara" />
+      <img src="/assets/logo-mip.jpg?v=2" alt="Media Info Publik" />
       <div>
-        <strong>Media Rakyat Bersuara</strong>
+        <strong>Media Info Publik</strong>
         <span>Panel Admin Redaksi</span>
       </div>
     </a>
@@ -169,54 +361,88 @@
       <h2>Masuk Admin Redaksi</h2>
       <form id="login-form">
         <label for="login-username">Username</label>
-        <input id="login-username" type="text" required autocomplete="username" placeholder="admin" />
+        <input id="login-username" type="text" required autocomplete="username" placeholder="media" />
         <label for="login-password">Password</label>
         <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••" />
         <button class="btn" type="submit" style="width: 100%;">Masuk</button>
       </form>
     </section>
 
-    <section id="dashboard-section" class="grid-2 hidden">
-      <div class="card">
-        <h2>Tulis Artikel Baru</h2>
-        <form id="article-form">
-          <label for="art-date">Tanggal</label>
-          <input id="art-date" type="date" required />
-
-          <label for="art-title">Judul Artikel</label>
-          <input id="art-title" type="text" required placeholder="Masukkan judul berita..." />
-
-          <label for="art-author">Penulis</label>
-          <input id="art-author" type="text" value="Redaksi Media Rakyat Bersuara" required />
-
-          <label for="art-category">Kategori</label>
-          <select id="art-category" required>
-            <option value="Nasional|nasional">Nasional</option>
-            <option value="Kabar Daerah|kabar-daerah">Kabar Daerah</option>
-            <option value="Internasional|internasional">Internasional</option>
-            <option value="Economy|economy">Economy</option>
-            <option value="Sports|sports">Sports</option>
-            <option value="Entertainment|entertainment">Entertainment</option>
-            <option value="Technology|technology">Technology</option>
-          </select>
-
-          <label for="art-image-file">Foto Artikel (1 foto, JPG/PNG, maks 1 MB)</label>
-          <input id="art-image-file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required style="margin-bottom: 12px;" />
-          <div class="hint">Hanya format JPG atau PNG dengan ukuran maksimal 1 MB.</div>
-          <div id="photo-preview" class="preview-wrap hidden">
-            <img id="photo-preview-img" src="" alt="Preview Foto" />
+    <section id="dashboard-section" class="hidden">
+      <div class="grid-2">
+        <div class="card sticky-form" style="padding: 28px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;margin-bottom:20px;border-bottom:1px solid var(--border);">
+            <h2 id="form-heading" style="margin:0;">Tulis Artikel Baru</h2>
+            <button type="button" id="cancel-edit-btn" class="btn btn-ghost btn-sm hidden">Batal Edit</button>
           </div>
+          <form id="article-form">
+            <label for="art-date">Tanggal</label>
+            <input id="art-date" type="date" required />
 
-          <label for="art-content">Isi Artikel</label>
-          <textarea id="art-content" required placeholder="Tulis isi berita lengkap di sini..."></textarea>
+            <label for="art-title">Judul Artikel</label>
+            <textarea id="art-title" required placeholder="Masukkan judul berita..."></textarea>
 
-          <button class="btn" type="submit" id="submit-btn">Publikasikan Artikel</button>
-        </form>
-      </div>
+            <label for="art-author">Penulis</label>
+            <input id="art-author" type="text" placeholder="Masukkan nama penulis..." required />
 
-      <div class="card">
-        <h2>Daftar Artikel</h2>
-        <div id="articles-list">Memuat data...</div>
+            <label>Kategori</label>
+            <div id="art-categories" class="cat-grid">
+              <label class="cat-chip"><input type="checkbox" name="art-cat" value="Kabar Daerah|kabar-daerah" /> Kabar Daerah</label>
+              <label class="cat-chip"><input type="checkbox" name="art-cat" value="Nasional|nasional" checked /> Nasional</label>
+              <label class="cat-chip"><input type="checkbox" name="art-cat" value="Internasional|internasional" /> Internasional</label>
+              <label class="cat-chip"><input type="checkbox" name="art-cat" value="Hukum|hukum" /> Hukum</label>
+              <label class="cat-chip"><input type="checkbox" name="art-cat" value="Olahraga|olahraga" /> Olahraga</label>
+              <label class="cat-chip"><input type="checkbox" name="art-cat" value="Pendidikan|pendidikan" /> Pendidikan</label>
+              <label class="cat-chip"><input type="checkbox" name="art-cat" value="Ekonomi|ekonomi" /> Ekonomi</label>
+              <label class="cat-chip"><input type="checkbox" name="art-cat" value="Opini|opini" /> Opini</label>
+            </div>
+
+            <label>Foto Artikel</label>
+            <div id="photo-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload foto artikel">
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="28" viewBox="0 0 36 30" fill="none" aria-hidden="true">
+                <path d="M3 9V4H8M28 4H33V9M3 21V26H8M28 26H33V21" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="8" y="3" width="20" height="15" rx="2" fill="#93C5FD"/>
+                <circle cx="13.5" cy="8.5" r="2" fill="#FFFFFF"/>
+                <path d="M8 16L14 11L18.5 14.5L22.5 11.5L28 16V18H8V16Z" fill="#60A5FA"/>
+              </svg>
+              <span><span class="dropzone-link">Klik disini</span> untuk upload foto</span>
+            </div>
+            <input id="art-image-file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple style="display:none;" />
+            <div id="photo-preview" class="preview-wrap hidden">
+              <div id="photo-preview-grid" class="preview-grid"></div>
+            </div>
+
+            <label for="art-content">Isi Artikel</label>
+            <textarea id="art-content" required placeholder="Tulis isi berita lengkap di sini..."></textarea>
+
+            <label class="headline-box">
+              <input type="checkbox" id="art-headline" />
+              <strong>Tampilkan di Berita Utama</strong>
+            </label>
+
+            <button class="btn" type="submit" id="submit-btn" style="width:100%;">Publikasikan Artikel</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Daftar Artikel</h2>
+          <div class="list-toolbar">
+            <input type="text" id="filter-search" placeholder="Cari judul atau penulis..." />
+            <select id="filter-category">
+              <option value="">Semua Kategori</option>
+              <option value="headline">Berita Utama Saja</option>
+              <option value="kabar-daerah">Kabar Daerah</option>
+              <option value="nasional">Nasional</option>
+              <option value="internasional">Internasional</option>
+              <option value="hukum">Hukum</option>
+              <option value="olahraga">Olahraga</option>
+              <option value="pendidikan">Pendidikan</option>
+              <option value="ekonomi">Ekonomi</option>
+              <option value="opini">Opini</option>
+            </select>
+          </div>
+          <div id="articles-list" class="articles-scroll">Memuat data...</div>
+        </div>
       </div>
     </section>
   </main>
@@ -236,7 +462,6 @@
       var dateInput = document.getElementById('art-date');
       var fileInput = document.getElementById('art-image-file');
       var previewWrap = document.getElementById('photo-preview');
-      var previewImg = document.getElementById('photo-preview-img');
 
       dateInput.value = new Date().toISOString().slice(0, 10);
 
@@ -274,27 +499,96 @@
         return null;
       }
 
-      fileInput.addEventListener('change', function () {
-        var file = this.files && this.files[0];
-        if (!file) {
+      var existingImages = [];
+      var pendingFiles = [];
+      var previewGrid = document.getElementById('photo-preview-grid');
+
+      function renderPhotoGallery() {
+        previewGrid.innerHTML = '';
+        var total = existingImages.length + pendingFiles.length;
+        if (total === 0) {
           previewWrap.classList.add('hidden');
           return;
         }
-        var err = validatePhoto(file);
-        if (err) {
-          showStatus(err, 'error');
-          this.value = '';
-          previewWrap.classList.add('hidden');
-          return;
+        previewWrap.classList.remove('hidden');
+
+        existingImages.forEach(function (src, idx) {
+          var box = document.createElement('div');
+          box.className = 'preview-item';
+          box.innerHTML =
+            '<img src="' + src + '" alt="Foto" />' +
+            (idx === 0 ? '<span class="preview-main-badge">Foto Utama</span>' : '') +
+            '<button type="button" class="preview-del" title="Hapus foto">&times;</button>';
+          box.querySelector('.preview-del').addEventListener('click', function () {
+            existingImages.splice(idx, 1);
+            renderPhotoGallery();
+          });
+          previewGrid.appendChild(box);
+        });
+
+        pendingFiles.forEach(function (entry, idx) {
+          var isFirst = existingImages.length === 0 && idx === 0;
+          var box = document.createElement('div');
+          box.className = 'preview-item';
+          box.innerHTML =
+            '<img src="' + entry.dataUrl + '" alt="Foto baru" />' +
+            (isFirst ? '<span class="preview-main-badge">Foto Utama</span>' : '') +
+            '<button type="button" class="preview-del" title="Hapus foto">&times;</button>';
+          box.querySelector('.preview-del').addEventListener('click', function () {
+            pendingFiles.splice(idx, 1);
+            renderPhotoGallery();
+          });
+          previewGrid.appendChild(box);
+        });
+      }
+
+      function handleSelectedFiles(fileList) {
+        var files = Array.from(fileList || []);
+        if (files.length === 0) return;
+        for (var i = 0; i < files.length; i++) {
+          var err = validatePhoto(files[i]);
+          if (err) {
+            showStatus(err, 'error');
+            return;
+          }
         }
         statusBox.classList.add('hidden');
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          previewImg.src = ev.target.result;
-          previewWrap.classList.remove('hidden');
-        };
-        reader.readAsDataURL(file);
+        files.forEach(function (file) {
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            pendingFiles.push({ file: file, dataUrl: ev.target.result });
+            renderPhotoGallery();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      fileInput.addEventListener('change', function () {
+        handleSelectedFiles(this.files);
+        this.value = '';
       });
+
+      var photoDropzone = document.getElementById('photo-dropzone');
+      if (photoDropzone) {
+        photoDropzone.addEventListener('click', function () { fileInput.click(); });
+        photoDropzone.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fileInput.click(); }
+        });
+        photoDropzone.addEventListener('dragover', function (ev) {
+          ev.preventDefault();
+          photoDropzone.classList.add('is-dragover');
+        });
+        photoDropzone.addEventListener('dragleave', function () {
+          photoDropzone.classList.remove('is-dragover');
+        });
+        photoDropzone.addEventListener('drop', function (ev) {
+          ev.preventDefault();
+          photoDropzone.classList.remove('is-dragover');
+          if (ev.dataTransfer && ev.dataTransfer.files) {
+            handleSelectedFiles(ev.dataTransfer.files);
+          }
+        });
+      }
 
       async function checkSession() {
         var res = await client.auth.getSession();
@@ -316,7 +610,7 @@
         e.preventDefault();
         var username = document.getElementById('login-username').value.trim().toLowerCase();
         var password = document.getElementById('login-password').value;
-        if (username !== 'admin') {
+        if (username !== 'media') {
           return showStatus('Username tidak valid.', 'error');
         }
         var res = await client.auth.signInWithPassword({ email: ADMIN_EMAIL, password: password });
@@ -330,32 +624,143 @@
         checkSession();
       });
 
-      async function loadArticles() {
+      var allArticles = [];
+      var editingRow = null;
+      var formHeading = document.getElementById('form-heading');
+      var cancelEditBtn = document.getElementById('cancel-edit-btn');
+      var submitBtn = document.getElementById('submit-btn');
+      var searchInput = document.getElementById('filter-search');
+      var catFilter = document.getElementById('filter-category');
+
+      var titleInput = document.getElementById('art-title');
+      var contentInput = document.getElementById('art-content');
+
+      function autoResizeField(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = el.scrollHeight + 'px';
+      }
+      titleInput.addEventListener('input', function () { autoResizeField(this); });
+      contentInput.addEventListener('input', function () { autoResizeField(this); });
+
+      function resetFormMode() {
+        editingRow = null;
+        existingImages = [];
+        pendingFiles = [];
+        document.getElementById('article-form').reset();
+        dateInput.value = new Date().toISOString().slice(0, 10);
+        document.querySelectorAll('#art-categories input[name="art-cat"]').forEach(function (cb) {
+          cb.checked = cb.value === 'Nasional|nasional';
+        });
+        renderPhotoGallery();
+        titleInput.style.height = '';
+        contentInput.style.height = '';
+        formHeading.textContent = 'Tulis Artikel Baru';
+        submitBtn.textContent = 'Publikasikan Artikel';
+        cancelEditBtn.classList.add('hidden');
+      }
+
+      function startEditArticle(row) {
+        editingRow = row;
+        pendingFiles = [];
+        existingImages = (Array.isArray(row.images) && row.images.length > 0)
+          ? row.images.slice()
+          : (row.image_url ? [row.image_url] : []);
+        dateInput.value = (row.created_at || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
+        titleInput.value = row.title || '';
+        document.getElementById('art-author').value = row.author || '';
+        contentInput.value = row.content || '';
+        document.getElementById('art-headline').checked = !!row.is_headline;
+
+        var slugs = Array.isArray(row.category_slugs) && row.category_slugs.length > 0
+          ? row.category_slugs
+          : [row.category_slug || 'nasional'];
+        document.querySelectorAll('#art-categories input[name="art-cat"]').forEach(function (cb) {
+          var s = cb.value.split('|')[1];
+          cb.checked = slugs.indexOf(s) !== -1;
+        });
+
+        fileInput.value = '';
+        renderPhotoGallery();
+        autoResizeField(titleInput);
+        autoResizeField(contentInput);
+
+        formHeading.textContent = 'Edit Artikel';
+        submitBtn.textContent = 'Simpan Perubahan';
+        cancelEditBtn.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      cancelEditBtn.addEventListener('click', resetFormMode);
+
+      function renderArticlesList() {
         var listEl = document.getElementById('articles-list');
-        var res = await client.from('articles').select('*').order('created_at', { ascending: false });
-        if (res.error) {
-          listEl.innerHTML = '<p style="color:#991b1b;">Gagal memuat: ' + res.error.message + '</p>';
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var fCat = catFilter.value;
+
+        var filtered = allArticles.filter(function (row) {
+          var matchQ = !q ||
+            (row.title || '').toLowerCase().indexOf(q) !== -1 ||
+            (row.author || '').toLowerCase().indexOf(q) !== -1;
+          if (!matchQ) return false;
+          if (!fCat) return true;
+          if (fCat === 'headline') return !!row.is_headline;
+          var slugs = Array.isArray(row.category_slugs) && row.category_slugs.length > 0
+            ? row.category_slugs
+            : [row.category_slug || 'nasional'];
+          return slugs.indexOf(fCat) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<p style="color:#777;text-align:center;padding:24px 0;">Tidak ada artikel yang sesuai filter.</p>';
           return;
         }
-        var rows = res.data || [];
-        if (rows.length === 0) {
-          listEl.innerHTML = '<p style="color:#777;">Belum ada artikel yang dipublikasikan.</p>';
-          return;
-        }
+
         listEl.innerHTML = '';
-        rows.forEach(function (row) {
+        filtered.forEach(function (row) {
           var item = document.createElement('div');
           item.className = 'article-item';
           var tgl = new Date(row.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+          var cats = (Array.isArray(row.categories) && row.categories.length > 0)
+            ? row.categories.map(function (c) { return (typeof c === 'string' ? c : (c && c.name)) || ''; }).filter(Boolean)
+            : [row.category || 'Nasional'];
+          var badgesHtml = (row.is_headline ? '<span class="badge-pill is-hl">Berita Utama</span>' : '') +
+            cats.map(function (c) { return '<span class="badge-pill">' + c.replace(/</g, '&lt;') + '</span>'; }).join('');
+
           item.innerHTML =
             (row.image_url ? '<img class="article-thumb" src="' + row.image_url + '" alt="" />' : '') +
             '<div class="article-info">' +
+              '<div style="margin-bottom:4px;">' + badgesHtml + '</div>' +
               '<h4>' + row.title.replace(/</g, '&lt;') + '</h4>' +
-              '<div class="article-meta">' + row.category + ' &bull; ' + (row.author || 'Redaksi').replace(/</g, '&lt;') + ' &bull; ' + tgl + '</div>' +
+              '<div class="article-meta">' + (row.author || 'Redaksi').replace(/</g, '&lt;') + ' &bull; ' + tgl + '</div>' +
             '</div>' +
-            '<div class="article-actions">' +
-              '<button class="btn btn-danger" type="button" data-del="' + row.id + '" style="padding:6px 12px;font-size:12px;">Hapus</button>' +
+            '<div class="article-actions" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
+              '<button class="btn btn-sm ' + (row.is_headline ? '' : 'btn-ghost') + '" type="button" data-headline="' + row.id + '" style="' + (row.is_headline ? 'background:#780000;border-color:#780000;color:#FFFFFF;' : '') + '">' + (row.is_headline ? 'Utama &#10003;' : '+ Utama') + '</button>' +
+              '<button class="btn btn-ghost btn-sm" type="button" data-edit="' + row.id + '">Edit</button>' +
+              '<button class="btn btn-danger btn-sm" type="button" data-del="' + row.id + '">Hapus</button>' +
             '</div>';
+
+          item.querySelector('[data-headline]').addEventListener('click', async function () {
+            var hBtn = this;
+            hBtn.disabled = true;
+            var nextVal = !row.is_headline;
+            var u = await client.from('articles').update({ is_headline: nextVal }).eq('id', row.id).select();
+            if (u.error) {
+              hBtn.disabled = false;
+              return showStatus('Gagal mengubah status Berita Utama: ' + u.error.message, 'error');
+            }
+            if (!u.data || u.data.length === 0) {
+              hBtn.disabled = false;
+              return showStatus('Gagal mengubah status Berita Utama: tidak memiliki izin update.', 'error');
+            }
+            showStatus(nextVal ? 'Artikel ditambahkan ke Berita Utama.' : 'Artikel dihapus dari Berita Utama.', 'success');
+            loadArticles();
+          });
+
+          item.querySelector('[data-edit]').addEventListener('click', function () {
+            startEditArticle(row);
+          });
+
           item.querySelector('[data-del]').addEventListener('click', async function () {
             var btn = this;
             if (btn.getAttribute('data-confirm') !== '1') {
@@ -384,6 +789,7 @@
               btn.textContent = 'Hapus';
               return showStatus('Gagal menghapus: Artikel tidak ditemukan atau tidak memiliki izin.', 'error');
             }
+            if (editingRow && editingRow.id === row.id) resetFormMode();
             showStatus('Artikel berhasil dihapus.', 'success');
             loadArticles();
           });
@@ -391,62 +797,97 @@
         });
       }
 
+      searchInput.addEventListener('input', renderArticlesList);
+      catFilter.addEventListener('change', renderArticlesList);
+
+      async function loadArticles() {
+        var listEl = document.getElementById('articles-list');
+        var res = await client.from('articles').select('*').order('created_at', { ascending: false });
+        if (res.error) {
+          listEl.innerHTML = '<p style="color:#991b1b;">Gagal memuat: ' + res.error.message + '</p>';
+          return;
+        }
+        allArticles = res.data || [];
+        renderArticlesList();
+      }
+
       document.getElementById('article-form').addEventListener('submit', async function (e) {
         e.preventDefault();
-        var submitBtn = document.getElementById('submit-btn');
         var dateVal = dateInput.value;
         var title = document.getElementById('art-title').value.trim();
         var author = document.getElementById('art-author').value.trim();
-        var catParts = document.getElementById('art-category').value.split('|');
+        var selectedCats = Array.from(document.querySelectorAll('#art-categories input[name="art-cat"]:checked')).map(function (cb) {
+          var parts = cb.value.split('|');
+          return { name: parts[0], slug: parts[1] };
+        });
+        if (selectedCats.length === 0) {
+          return showStatus('Pilih minimal 1 kategori.', 'error');
+        }
         var content = document.getElementById('art-content').value.trim();
-        var file = fileInput.files && fileInput.files[0];
 
-        var photoErr = validatePhoto(file);
-        if (photoErr) return showStatus(photoErr, 'error');
+        if (!editingRow && existingImages.length + pendingFiles.length === 0) {
+          return showStatus('Silakan pilih minimal 1 foto (JPG atau PNG).', 'error');
+        }
 
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Mengunggah...';
+        submitBtn.textContent = editingRow ? 'Menyimpan...' : 'Mengunggah...';
 
         try {
-          var ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-          var filePath = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
-          var up = await client.storage.from('article-images').upload(filePath, file, {
-            contentType: file.type || (ext === 'png' ? 'image/png' : 'image/jpeg'),
-            upsert: false
-          });
-          if (up.error) {
-            showStatus('Upload foto gagal: ' + up.error.message, 'error');
-            return;
+          var finalImages = existingImages.slice();
+          for (var p = 0; p < pendingFiles.length; p++) {
+            var pFile = pendingFiles[p].file;
+            var ext = (pFile.name.split('.').pop() || 'jpg').toLowerCase();
+            var filePath = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+            var up = await client.storage.from('article-images').upload(filePath, pFile, {
+              contentType: pFile.type || (ext === 'png' ? 'image/png' : 'image/jpeg'),
+              upsert: false
+            });
+            if (up.error) {
+              showStatus('Upload foto gagal: ' + up.error.message, 'error');
+              return;
+            }
+            var pub = client.storage.from('article-images').getPublicUrl(filePath);
+            finalImages.push(pub.data.publicUrl);
           }
 
-          var pub = client.storage.from('article-images').getPublicUrl(filePath);
           var payload = {
             title: title,
-            slug: slugify(title),
-            category: catParts[0],
-            category_slug: catParts[1],
+            category: selectedCats[0].name,
+            category_slug: selectedCats[0].slug,
+            categories: selectedCats,
+            category_slugs: selectedCats.map(function (c) { return c.slug; }),
+            is_headline: !!document.getElementById('art-headline').checked,
             author: author,
-            image_url: pub.data.publicUrl,
+            image_url: finalImages[0] || null,
+            images: finalImages,
             excerpt: content.slice(0, 160) + (content.length > 160 ? '...' : ''),
             content: content,
-            published: true,
             created_at: new Date(dateVal + 'T08:00:00+07:00').toISOString()
           };
 
-          var res = await client.from('articles').insert(payload);
+          var res;
+          if (editingRow) {
+            res = await client.from('articles').update(payload).eq('id', editingRow.id).select();
+          } else {
+            payload.slug = slugify(title);
+            payload.published = true;
+            res = await client.from('articles').insert(payload).select();
+          }
           if (res.error) {
             showStatus('Gagal menyimpan artikel: ' + res.error.message, 'error');
             return;
           }
+          if (editingRow && (!res.data || res.data.length === 0)) {
+            showStatus('Gagal menyimpan perubahan: artikel tidak ditemukan atau tidak memiliki izin.', 'error');
+            return;
+          }
 
-          showStatus('Artikel berhasil dipublikasikan!', 'success');
-          document.getElementById('article-form').reset();
-          dateInput.value = new Date().toISOString().slice(0, 10);
-          previewWrap.classList.add('hidden');
+          showStatus(editingRow ? 'Perubahan artikel berhasil disimpan!' : 'Artikel berhasil dipublikasikan!', 'success');
+          resetFormMode();
           loadArticles();
         } finally {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Publikasikan Artikel';
+          submitBtn.textContent = editingRow ? 'Simpan Perubahan' : 'Publikasikan Artikel';
         }
       });
 

@@ -9,10 +9,14 @@ create table if not exists public.articles (
   content text not null,
   category text not null default 'Nasional',
   category_slug text not null default 'nasional',
+  categories jsonb not null default '[]'::jsonb,
+  category_slugs text[] not null default array['nasional']::text[],
   author text not null default 'Redaksi Media Rakyat Bersuara',
   image_url text,
+  images jsonb not null default '[]'::jsonb,
   user_id uuid references auth.users(id) on delete set null default auth.uid(),
   published boolean not null default true,
+  is_headline boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -80,3 +84,26 @@ create policy "Authenticated users can update article images"
   to authenticated
   using (bucket_id = 'article-images')
   with check (bucket_id = 'article-images');
+
+-- Migrasi multi-kategori untuk tabel yang sudah ada (aman dijalankan ulang)
+alter table public.articles
+  add column if not exists categories jsonb not null default '[]'::jsonb,
+  add column if not exists category_slugs text[] not null default array['nasional']::text[];
+
+update public.articles
+set
+  categories = jsonb_build_array(jsonb_build_object('name', category, 'slug', category_slug)),
+  category_slugs = array[category_slug]
+where jsonb_array_length(categories) = 0;
+
+create index if not exists idx_articles_category_slugs on public.articles using gin (category_slugs);
+
+-- Kolom Berita Utama (headline)
+alter table public.articles
+  add column if not exists is_headline boolean not null default false;
+
+create index if not exists idx_articles_is_headline on public.articles (is_headline) where is_headline = true;
+
+-- Kolom multi-foto (foto pertama tetap disimpan di image_url)
+alter table public.articles
+  add column if not exists images jsonb not null default '[]'::jsonb;
