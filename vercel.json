@@ -6,7 +6,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/og.js": {
-      "includeFiles": "public/index.html"
+      "includeFiles": "templates/index.html"
     }
   },
   "rewrites": [

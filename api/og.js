@@ -9,7 +9,7 @@ let cachedHtml = null;
 
 function getTemplateHtml() {
   if (cachedHtml && process.env.NODE_ENV === 'production') return cachedHtml;
-  const htmlPath = path.join(process.cwd(), 'public', 'index.html');
+  const htmlPath = path.join(process.cwd(), 'templates', 'index.html');
   cachedHtml = fs.readFileSync(htmlPath, 'utf8');
   return cachedHtml;
 }
