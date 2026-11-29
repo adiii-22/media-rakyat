@@ -4,6 +4,11 @@
   "installCommand": "echo skip",
   "buildCommand": "",
   "outputDirectory": "public",
+  "functions": {
+    "api/og.js": {
+      "includeFiles": "public/index.html"
+    }
+  },
   "rewrites": [
     {
       "source": "/admin",
@@ -14,8 +19,12 @@
       "destination": "/admin/index.html"
     },
     {
+      "source": "/",
+      "destination": "/api/og"
+    },
+    {
       "source": "/:path*",
-      "destination": "/index.html"
+      "destination": "/api/og"
     }
   ],
   "headers": [

@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const ogHandler = require('./api/og');
 
 const PORT = 4000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -25,10 +26,10 @@ const MIME_TYPES = {
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
-  let safePath = path.normalize(decodeURIComponent(urlPath)).replace(/^(\.\.[\/\\])+/, '');
-  if (safePath === '/' || safePath === '\\') {
-    safePath = 'index.html';
+  if (urlPath === '/' || urlPath === '/index.html') {
+    return ogHandler(req, res);
   }
+  let safePath = path.normalize(decodeURIComponent(urlPath)).replace(/^(\.\.[\/\\])+/, '');
 
   let filePath = path.join(PUBLIC_DIR, safePath);
   if (!filePath.startsWith(PUBLIC_DIR)) {
@@ -43,17 +44,9 @@ const server = http.createServer((req, res) => {
 
     fs.readFile(filePath, (readErr, data) => {
       if (readErr) {
-        // Fallback to index.html for SPA/subpage navigation if file not found
+        // Fallback to ogHandler for SPA/subpage navigation if file not found
         if (path.extname(filePath) === '' || path.extname(filePath) === '.html') {
-          fs.readFile(path.join(PUBLIC_DIR, 'index.html'), (fbErr, fbData) => {
-            if (fbErr) {
-              res.writeHead(404);
-              return res.end('Not Found');
-            }
-            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-            return res.end(fbData);
-          });
-          return;
+          return ogHandler(req, res);
         }
         res.writeHead(404);
         return res.end('Not Found');
