@@ -3273,7 +3273,73 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
     return;
   }
   if (path.indexOf('/category/redaksi') === 0) {
-    renderInfoPage('Redaksi', '');
+    setBreadcrumb([{ label: 'Redaksi' }]);
+    articles.forEach(function (a) { a.style.display = 'none'; });
+    var redWrap = document.createElement('div');
+    redWrap.className = 'sr-about-page';
+    var redItems = [
+      { n: 1, t: 'Pimpinan Umum &amp; Penanggung Jawab', p: [
+        'Bertanggung jawab penuh atas pengelolaan perusahaan pers, arah kebijakan media, serta kepatuhan hukum dan etika jurnalistik <strong>MEDIA INFO PUBLIK</strong>.'
+      ]},
+      { n: 2, t: 'Pimpinan Redaksi', p: [
+        'Memimpin seluruh kegiatan keredaksian, menentukan kebijakan pemberitaan harian, melakukan verifikasi akhir, serta memastikan setiap karya jurnalistik sesuai dengan tagline <strong>&ldquo;Aktual &amp; Berimbang&rdquo;</strong>.'
+      ]},
+      { n: 3, t: 'Dewan Redaksi &amp; Dewan Etika Internal', p: [
+        'Memberikan pertimbangan strategis redaksional, mengawal independensi pemberitaan, serta memproses evaluasi dan penegakan Kode Etik Jurnalistik di lingkungan redaksi.'
+      ]},
+      { n: 4, t: 'Redaktur Pelaksana &amp; Editor', p: [
+        'Mengkoordinasikan liputan wartawan di lapangan, menyunting naskah berita, memeriksa akurasi data serta kelengkapan narasumber sebelum dipublikasikan.'
+      ]},
+      { n: 5, t: 'Wartawan &amp; Koresponden Daerah', p: [
+        'Melakukan peliputan langsung, wawancara, serta pengumpulan fakta di lapangan. Wartawan resmi <strong>MEDIA INFO PUBLIK</strong> dibekali Kartu Identitas Pers (ID Card) yang masih berlaku dan namanya tercantum dalam daftar resmi Box Redaksi.'
+      ]},
+      { n: 6, t: 'Tim IT, Desain &amp; Media Sosial', p: [
+        'Mengelola infrastruktur portal digital, keamanan sistem, tata letak visual, serta distribusi informasi resmi melalui kanal media sosial <strong>MEDIA INFO PUBLIK</strong>.'
+      ]},
+      { n: 7, t: 'Pengaduan, Hak Jawab &amp; Kerja Sama', p: [
+        'Redaksi melayani hak jawab, koreksi berita, verifikasi identitas wartawan, serta kerja sama publikasi melalui saluran resmi redaksi pada jam kerja.'
+      ]}
+    ];
+    var redListHtml = redItems.map(function (item) {
+      return (
+        '<div class="sr-about-commit-item">' +
+          '<span class="sr-about-badge">' + item.n + '</span>' +
+          '<div style="flex:1;min-width:0;">' +
+            '<h4>' + item.t + '</h4>' +
+            item.p.map(function (txt) { return '<p style="margin-bottom:8px;">' + txt + '</p>'; }).join('') +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+    redWrap.innerHTML =
+      '<div class="sr-about-hero">' +
+        '<div class="sr-about-kicker">Struktur &amp; Susunan Pengelola</div>' +
+        '<h1>BOX REDAKSI</h1>' +
+        '<p class="sr-about-tagline">"Aktual &amp; Berimbang &mdash; Dikelola secara profesional dan independen"</p>' +
+      '</div>' +
+      '<div class="sr-about-bismillah" dir="rtl">&#1576;&#1616;&#1587;&#1618;&#1605;&#1616; &#1575;&#1604;&#1604;&#1617;&#1614;&#1607;&#1616; &#1575;&#1604;&#1585;&#1617;&#1614;&#1581;&#1618;&#1605;&#1614;&#1606;&#1616; &#1575;&#1604;&#1585;&#1617;&#1614;&#1581;&#1616;&#1610;&#1605;&#1616;</div>' +
+      '<div class="sr-about-section">' +
+        '<h2 class="sr-about-sec-title">Tentang Redaksi</h2>' +
+        '<p class="sr-about-p"><strong>MEDIA INFO PUBLIK</strong> adalah portal berita dan informasi publik yang dikelola oleh jajaran redaksi profesional dengan berpedoman pada Undang-Undang Nomor 40 Tahun 1999 tentang Pers, Kode Etik Jurnalistik, serta Pedoman Pemberitaan Media Siber Dewan Pers.</p>' +
+        '<p class="sr-about-p">Seluruh wartawan dan staf redaksi dalam menjalankan tugas jurnalistik wajib menjunjung tinggi integritas, independensi, serta dilarang meminta atau menerima imbalan dalam bentuk apa pun dari narasumber.</p>' +
+      '</div>' +
+      '<div class="sr-about-section">' +
+        '<h2 class="sr-about-sec-title">Struktur Organisasi Redaksi</h2>' +
+        '<div class="sr-about-commit-list">' + redListHtml + '</div>' +
+      '</div>' +
+      '<div class="sr-about-section">' +
+        '<div class="sr-about-warning">' +
+          '<span class="sr-about-badge"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i></span>' +
+          '<div>' +
+            '<h4>Peringatan Resmi</h4>' +
+            '<p>Waspadalah terhadap oknum yang mengaku wartawan <strong>MEDIA INFO PUBLIK</strong> namun tidak tercantum dalam Box Redaksi dan tidak memiliki ID Card resmi.</p>' +
+            '<p style="margin-top:8px;">Tindakan tersebut merupakan bentuk <strong>penipuan</strong> yang dapat diproses secara hukum sesuai Undang-Undang ITE dan peraturan pers yang berlaku.</p>' +
+            '<p style="margin-top:8px;">Untuk verifikasi identitas wartawan atau pengajuan hak jawab, silakan hubungi Redaksi melalui kontak resmi yang tersedia.</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.title = 'Redaksi — Media Info Publik';
+    mainEl.appendChild(redWrap);
     return;
   }
   if (path.indexOf('/category/kode-etik') === 0) {
