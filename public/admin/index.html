@@ -1167,7 +1167,7 @@
           '</div>';
 
         if (isPublished && artData.slug) {
-          var shareUrl = window.location.origin + '/?berita=' + encodeURIComponent(artData.slug);
+          var shareUrl = window.location.origin + '/berita/' + encodeURIComponent(artData.slug);
           modalFoot.classList.remove('hidden');
           modalFoot.innerHTML =
             '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">' +

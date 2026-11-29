@@ -52,7 +52,8 @@ function extractArticleSlug(reqUrl) {
       !pathname.startsWith('api/') &&
       !pathname.includes('.')
     ) {
-      return decodeURIComponent(pathname);
+      const cleanSlug = pathname.startsWith('berita/') ? pathname.slice(7) : pathname;
+      return decodeURIComponent(cleanSlug.replace(/^\/+|\/+$/g, ''));
     }
   } catch (_) {}
   return '';
@@ -123,7 +124,7 @@ module.exports = async function handler(req, res) {
         title: `${article.title || 'Berita'} — Media Info Publik`,
         description: buildSnippet(article.content),
         image: imgUrl,
-        url: `${origin}/?berita=${encodeURIComponent(article.slug || slug)}`,
+        url: `${origin}/berita/${encodeURIComponent(article.slug || slug)}`,
       });
     } else {
       html = injectMetaTags(html, {
