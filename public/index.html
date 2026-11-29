@@ -2121,6 +2121,41 @@ body.custom-background { background-color: #780000; }
       grid-template-columns: 1fr;
     }
   }
+  .sr-redaksi-page #main,
+  .sr-redaksi-page #primary,
+  .sr-redaksi-page .section-block-upper {
+    background: transparent !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+    box-shadow: none !important;
+  }
+  .sr-red-wrap { max-width: 880px; margin: 0 auto; font-size: 12.5px; line-height: 1.5; }
+  .sr-red-dash { margin-bottom: 18px; text-align: left; }
+  .sr-red-dash-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .sr-red-dash-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; background: rgba(255,255,255,0.02); text-align: left; }
+  .sr-red-dash-ico { width: 34px; height: 34px; border-radius: 8px; background: rgba(230,57,70,0.14); color: #E63946; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sr-red-dash-val { font-size: 17px; font-weight: 800; color: #FFFFFF; line-height: 1.15; }
+  .sr-red-dash-lbl { font-size: 11px; color: rgba(255,255,255,0.68); margin-top: 2px; }
+  .sr-red-head { text-align: center; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 20px; }
+  .sr-red-title { font-size: 16px; font-weight: 800; letter-spacing: 0.6px; color: #FFFFFF; margin-top: 8px; }
+  .sr-red-sub { font-size: 11px; color: rgba(255,255,255,0.65); letter-spacing: 0.8px; margin-top: 2px; }
+  .sr-red-sec { margin-top: 24px; }
+  .sr-red-sec-title { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #FFFFFF; border-left: 3px solid #E63946; padding-left: 10px; margin-bottom: 12px; text-align: left; }
+  .sr-red-top { max-width: 320px; margin: 0 auto; padding: 12px 16px; border: 1px solid rgba(230,57,70,0.45); border-radius: 6px; background: rgba(230,57,70,0.08); text-align: center; }
+  .sr-red-stem { width: 1px; height: 14px; background: rgba(255,255,255,0.22); margin: 0 auto; }
+  .sr-red-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .sr-red-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sr-red-card { padding: 10px 12px; border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; background: rgba(255,255,255,0.02); text-align: left; }
+  .sr-red-role { font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.62); letter-spacing: 0.3px; margin-bottom: 2px; }
+  .sr-red-name { font-size: 12.5px; font-weight: 700; color: #FFFFFF; }
+  .sr-red-meta { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 3px; }
+  .sr-red-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 20px; }
+  .sr-red-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 2px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
+  .sr-red-row-lbl { font-size: 11.5px; color: rgba(255,255,255,0.72); }
+  .sr-red-row-val { font-size: 12px; font-weight: 700; color: #FFFFFF; text-align: right; white-space: nowrap; }
+  @media (max-width: 768px) {
+    .sr-red-grid, .sr-red-grid-3, .sr-red-list { grid-template-columns: 1fr; }
+  }
   .header-right-group .offcanvas-navigaiton,
   .header-right-group .af-bottom-head-nav,
   .header-right-group .navigation-container,
@@ -3273,69 +3308,145 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
     return;
   }
   if (path.indexOf('/category/redaksi') === 0) {
+    document.body.classList.add('sr-redaksi-page');
     setBreadcrumb([{ label: 'Redaksi' }]);
     articles.forEach(function (a) { a.style.display = 'none'; });
+    var redArchive = mainEl.querySelector('.aft-archive-wrapper');
+    if (redArchive) redArchive.style.display = 'none';
     var redWrap = document.createElement('div');
     redWrap.className = 'sr-about-page';
-    var redItems = [
-      { n: 1, t: 'Pimpinan Umum &amp; Penanggung Jawab', p: [
-        'Bertanggung jawab penuh atas pengelolaan perusahaan pers, arah kebijakan media, serta kepatuhan hukum dan etika jurnalistik <strong>MEDIA INFO PUBLIK</strong>.'
-      ]},
-      { n: 2, t: 'Pimpinan Redaksi', p: [
-        'Memimpin seluruh kegiatan keredaksian, menentukan kebijakan pemberitaan harian, melakukan verifikasi akhir, serta memastikan setiap karya jurnalistik sesuai dengan tagline <strong>&ldquo;Aktual &amp; Berimbang&rdquo;</strong>.'
-      ]},
-      { n: 3, t: 'Dewan Redaksi &amp; Dewan Etika Internal', p: [
-        'Memberikan pertimbangan strategis redaksional, mengawal independensi pemberitaan, serta memproses evaluasi dan penegakan Kode Etik Jurnalistik di lingkungan redaksi.'
-      ]},
-      { n: 4, t: 'Redaktur Pelaksana &amp; Editor', p: [
-        'Mengkoordinasikan liputan wartawan di lapangan, menyunting naskah berita, memeriksa akurasi data serta kelengkapan narasumber sebelum dipublikasikan.'
-      ]},
-      { n: 5, t: 'Wartawan &amp; Koresponden Daerah', p: [
-        'Melakukan peliputan langsung, wawancara, serta pengumpulan fakta di lapangan. Wartawan resmi <strong>MEDIA INFO PUBLIK</strong> dibekali Kartu Identitas Pers (ID Card) yang masih berlaku dan namanya tercantum dalam daftar resmi Box Redaksi.'
-      ]},
-      { n: 6, t: 'Tim IT, Desain &amp; Media Sosial', p: [
-        'Mengelola infrastruktur portal digital, keamanan sistem, tata letak visual, serta distribusi informasi resmi melalui kanal media sosial <strong>MEDIA INFO PUBLIK</strong>.'
-      ]},
-      { n: 7, t: 'Pengaduan, Hak Jawab &amp; Kerja Sama', p: [
-        'Redaksi melayani hak jawab, koreksi berita, verifikasi identitas wartawan, serta kerja sama publikasi melalui saluran resmi redaksi pada jam kerja.'
-      ]}
+
+    var pusatList = [
+      { role: 'Dewan Pembina', name: 'Torkis Hasibuan &bull; Armen Sunasi Harap' },
+      { role: 'Dewan Penasehat', name: 'Lamudin Regar, S.H.' },
+      { role: 'Konsultan Hukum', name: 'M. Hadi Susanra Lubis' },
+      { role: 'Investigasi Lapangan', name: 'Bismar Siregar, S.E.' },
+      { role: 'Redaktur Eksekutif', name: 'Alpansyah Lubis' },
+      { role: 'Redaksi', name: 'Ibnu Agusmar' },
+      { role: 'Wakil Pimpinan Redaksi', name: '-' },
+      { role: 'Koordinator Liputan', name: 'Willy SH' },
+      { role: 'Investigasi Provinsi Sumatera', name: 'Awan Tanjung' }
     ];
-    var redListHtml = redItems.map(function (item) {
+
+    var perwakilanList = [
+      { wilayah: 'Kaperwil Kalimantan Timur', nama: 'Lisa Intan', sub: 'Kabiro Kota Berau: -' },
+      { wilayah: 'Kaperwil Jakarta Pusat', nama: 'Adi Saputra', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Kaperwil Jawa Barat', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Kaperwil Banten', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Kaperwil Tabasel', nama: '-', sub: 'Wartawan: Repenson Sipautar, Hariskon Siregar' },
+      { wilayah: 'Kaperwil Palembang', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Kabiro Kab. Muara Enim (Sumsel)', nama: 'Febriansyah', sub: 'Wartawan: -' },
+      { wilayah: 'Kabiro Kab. OKU Selatan', nama: '-', sub: 'Wartawan: -' },
+      { wilayah: 'Kabiro Kab. OKU Timur (Sumsel)', nama: '-', sub: 'Wartawan: -' },
+      { wilayah: 'Kabiro Kab./Kota OKI (Sumsel)', nama: 'Hamadi, S.E.', sub: 'Wartawan: -' },
+      { wilayah: 'Kaperwil Bengkulu', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Kaperwil Sumatera Utara', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Kabiro Deli Serdang', nama: '-', sub: 'Wartawan: -' },
+      { wilayah: 'Perwakilan Biro Padang Sidempuan', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Perwakilan Padang Lawas Utara', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Perwakilan Kabiro Labuhan Batu', nama: '-', sub: 'Wartawan: -' },
+      { wilayah: 'Perwakilan Biro Binjai', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Perwakilan Langkat (Sumut)', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Kabiro Mandailing Natal (Sumut)', nama: 'Syamsuddin NST', sub: 'Wartawan: -' },
+      { wilayah: 'Kabiro Kabupaten Berau', nama: 'Hendra Sitorus', sub: '' },
+      { wilayah: 'Kabiro Tapanuli Selatan', nama: '-', sub: '' },
+      { wilayah: 'Kaperwil Provinsi Jambi', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Kabiro Kab. Tanjung Jabung Timur (Jambi)', nama: '-', sub: 'Wartawan: -' },
+      { wilayah: 'Kaperwil Provinsi Sumatera Barat', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Kaperwil Nusa Tenggara Timur', nama: 'Raphael Fahik', sub: '' },
+      { wilayah: 'Perwakilan Biro Riau', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Kaperwil Bandung (Jawa Barat)', nama: 'Deni Erwansyah', sub: 'Kabiro: - &bull; Wartawan: -' },
+      { wilayah: 'Kaperwil Provinsi Sulawesi Tengah', nama: '-', sub: 'Kabiro: - &bull; Wartawan: -' }
+    ];
+
+    var lampungList = [
+      { kota: 'Bandar Lampung', nama: 'Wirdani' },
+      { kota: 'Kota Metro', nama: 'Dian N' },
+      { kota: 'Lampung Utara', nama: 'Rizal D' },
+      { kota: 'Lampung Selatan', nama: 'Ardika' },
+      { kota: 'Lampung Tengah', nama: 'Saputra' },
+      { kota: 'Lampung Barat', nama: 'Rahman Z' },
+      { kota: 'Lampung Timur', nama: 'Joko S' },
+      { kota: 'Tulang Bawang', nama: '-' },
+      { kota: 'Tulang Bawang Barat', nama: 'Ayu Wandira' },
+      { kota: 'Way Kanan', nama: 'Ruslan D' },
+      { kota: 'Pesawaran', nama: 'Jaka V' },
+      { kota: 'Tanggamus', nama: 'Patra Irawan' },
+      { kota: 'Pringsewu', nama: 'Nurul Y' },
+      { kota: 'Mesuji', nama: '-' }
+    ];
+
+    var pusatHtml = pusatList.map(function (item) {
+      return '<div class="sr-red-card"><div class="sr-red-role">' + item.role + '</div><div class="sr-red-name">' + item.name + '</div></div>';
+    }).join('');
+
+    var perwakilanHtml = perwakilanList.map(function (item) {
       return (
-        '<div class="sr-about-commit-item">' +
-          '<span class="sr-about-badge">' + item.n + '</span>' +
-          '<div style="flex:1;min-width:0;">' +
-            '<h4>' + item.t + '</h4>' +
-            item.p.map(function (txt) { return '<p style="margin-bottom:8px;">' + txt + '</p>'; }).join('') +
-          '</div>' +
+        '<div class="sr-red-card">' +
+          '<div class="sr-red-role">' + item.wilayah + '</div>' +
+          '<div class="sr-red-name">' + item.nama + '</div>' +
+          (item.sub ? '<div class="sr-red-meta">' + item.sub + '</div>' : '') +
         '</div>'
       );
     }).join('');
+
+    var lampungHtml = lampungList.map(function (item) {
+      return '<div class="sr-red-row"><div class="sr-red-row-lbl">' + item.kota + '</div><div class="sr-red-row-val">' + item.nama + '</div></div>';
+    }).join('');
+
+    var totalAnggota = 1; // Pimpinan Umum
+    pusatList.forEach(function (item) {
+      if (item.name && item.name !== '-') totalAnggota += item.name.split('&bull;').length;
+    });
+    totalAnggota += 3; // Tim Khusus
+    perwakilanList.forEach(function (item) {
+      if (item.nama && item.nama !== '-') totalAnggota += 1;
+      if (item.sub && item.sub.indexOf('Repenson Sipautar') !== -1) totalAnggota += 2;
+    });
+    lampungList.forEach(function (item) {
+      if (item.nama && item.nama !== '-') totalAnggota += 1;
+    });
+    var totalWilayah = perwakilanList.length + lampungList.length;
+
     redWrap.innerHTML =
-      '<div class="sr-about-hero">' +
-        '<div class="sr-about-kicker">Struktur &amp; Susunan Pengelola</div>' +
-        '<h1>BOX REDAKSI</h1>' +
-        '<p class="sr-about-tagline">"Aktual &amp; Berimbang &mdash; Dikelola secara profesional dan independen"</p>' +
-      '</div>' +
-      '<div class="sr-about-bismillah" dir="rtl">&#1576;&#1616;&#1587;&#1618;&#1605;&#1616; &#1575;&#1604;&#1604;&#1617;&#1614;&#1607;&#1616; &#1575;&#1604;&#1585;&#1617;&#1614;&#1581;&#1618;&#1605;&#1614;&#1606;&#1616; &#1575;&#1604;&#1585;&#1617;&#1614;&#1581;&#1616;&#1610;&#1605;&#1616;</div>' +
-      '<div class="sr-about-section">' +
-        '<h2 class="sr-about-sec-title">Tentang Redaksi</h2>' +
-        '<p class="sr-about-p"><strong>MEDIA INFO PUBLIK</strong> adalah portal berita dan informasi publik yang dikelola oleh jajaran redaksi profesional dengan berpedoman pada Undang-Undang Nomor 40 Tahun 1999 tentang Pers, Kode Etik Jurnalistik, serta Pedoman Pemberitaan Media Siber Dewan Pers.</p>' +
-        '<p class="sr-about-p">Seluruh wartawan dan staf redaksi dalam menjalankan tugas jurnalistik wajib menjunjung tinggi integritas, independensi, serta dilarang meminta atau menerima imbalan dalam bentuk apa pun dari narasumber.</p>' +
-      '</div>' +
-      '<div class="sr-about-section">' +
-        '<h2 class="sr-about-sec-title">Struktur Organisasi Redaksi</h2>' +
-        '<div class="sr-about-commit-list">' + redListHtml + '</div>' +
-      '</div>' +
-      '<div class="sr-about-section">' +
-        '<div class="sr-about-warning">' +
-          '<span class="sr-about-badge"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i></span>' +
-          '<div>' +
-            '<h4>Peringatan Resmi</h4>' +
-            '<p>Waspadalah terhadap oknum yang mengaku wartawan <strong>MEDIA INFO PUBLIK</strong> namun tidak tercantum dalam Box Redaksi dan tidak memiliki ID Card resmi.</p>' +
-            '<p style="margin-top:8px;">Tindakan tersebut merupakan bentuk <strong>penipuan</strong> yang dapat diproses secara hukum sesuai Undang-Undang ITE dan peraturan pers yang berlaku.</p>' +
-            '<p style="margin-top:8px;">Untuk verifikasi identitas wartawan atau pengajuan hak jawab, silakan hubungi Redaksi melalui kontak resmi yang tersedia.</p>' +
+      '<div class="sr-red-wrap">' +
+        '<div class="sr-red-dash">' +
+          '<div class="sr-red-dash-grid">' +
+            '<div class="sr-red-dash-item">' +
+              '<div class="sr-red-dash-ico"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>' +
+              '<div><div class="sr-red-dash-val">' + totalAnggota + '</div><div class="sr-red-dash-lbl">Total anggota redaksi</div></div>' +
+            '</div>' +
+            '<div class="sr-red-dash-item">' +
+              '<div class="sr-red-dash-ico"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>' +
+              '<div><div class="sr-red-dash-val">' + totalWilayah + '</div><div class="sr-red-dash-lbl">Wilayah perwakilan</div></div>' +
+            '</div>' +
           '</div>' +
+        '</div>' +
+
+        '<div class="sr-red-top">' +
+          '<div class="sr-red-role">Pimpinan Umum</div>' +
+          '<div class="sr-red-name">Irarahmadani Rambe</div>' +
+        '</div>' +
+        '<div class="sr-red-stem"></div>' +
+        '<div class="sr-red-grid">' + pusatHtml + '</div>' +
+
+        '<div class="sr-red-sec">' +
+          '<div class="sr-red-sec-title">Tim Khusus Redaksi &amp; Investigasi</div>' +
+          '<div class="sr-red-grid-3">' +
+            '<div class="sr-red-card"><div class="sr-red-role">Perekrutan Anggota (1)</div><div class="sr-red-name">Alpansyah Lubis</div></div>' +
+            '<div class="sr-red-card"><div class="sr-red-role">Perekrutan Anggota (2)</div><div class="sr-red-name">Susanto</div></div>' +
+            '<div class="sr-red-card"><div class="sr-red-role">Tim Investigasi</div><div class="sr-red-name">Hendra Sitorus</div></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="sr-red-sec">' +
+          '<div class="sr-red-sec-title">Perwakilan Provinsi &amp; Biro Daerah</div>' +
+          '<div class="sr-red-grid">' + perwakilanHtml + '</div>' +
+        '</div>' +
+
+        '<div class="sr-red-sec">' +
+          '<div class="sr-red-sec-title">Perwakilan Kabiro Kabupaten/Kota Provinsi Lampung</div>' +
+          '<div class="sr-red-list">' + lampungHtml + '</div>' +
         '</div>' +
       '</div>';
     document.title = 'Redaksi — Media Info Publik';
@@ -3343,8 +3454,11 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
     return;
   }
   if (path.indexOf('/category/kode-etik') === 0) {
+    document.body.classList.add('sr-redaksi-page');
     setBreadcrumb([{ label: 'Kode Etik' }]);
     articles.forEach(function (a) { a.style.display = 'none'; });
+    var keArchive = mainEl.querySelector('.aft-archive-wrapper');
+    if (keArchive) keArchive.style.display = 'none';
     var keWrap = document.createElement('div');
     keWrap.className = 'sr-about-page';
     var kePasals = [
@@ -3479,8 +3593,11 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
     return;
   }
   if (path.indexOf('/category/pedoman-media-siber') === 0) {
+    document.body.classList.add('sr-redaksi-page');
     setBreadcrumb([{ label: 'Pedoman Media Siber' }]);
     articles.forEach(function (a) { a.style.display = 'none'; });
+    var pmsArchive = mainEl.querySelector('.aft-archive-wrapper');
+    if (pmsArchive) pmsArchive.style.display = 'none';
     var pmsWrap = document.createElement('div');
     pmsWrap.className = 'sr-about-page';
     var renderCheckList = function (items, type) {
@@ -3752,8 +3869,11 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
     return;
   }
   if (path.indexOf('/category/tentang-kami') === 0) {
+    document.body.classList.add('sr-redaksi-page');
     setBreadcrumb([{ label: 'Tentang Kami' }]);
     articles.forEach(function (a) { a.style.display = 'none'; });
+    var aboutArchive = mainEl.querySelector('.aft-archive-wrapper');
+    if (aboutArchive) aboutArchive.style.display = 'none';
     var aboutWrap = document.createElement('div');
     aboutWrap.className = 'sr-about-page';
     aboutWrap.innerHTML =
