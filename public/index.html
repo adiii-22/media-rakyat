@@ -136,8 +136,7 @@ body.custom-background { background-color: #780000; }
   .container-wrapper,
   .aft-blocks,
   .aft-main-banner-section,
-  .aft-frontpage-feature-section-wrapper,
-  .above-footer-widget-section {
+  .aft-frontpage-feature-section-wrapper {
     background-color: #780000 !important;
     color: #333333;
   }
@@ -468,9 +467,7 @@ body.custom-background { background-color: #780000; }
   .aft-trending-posts .read-title h3,
   .aft-trending-posts .read-title h3 a,
   .aft-frontpage-feature-section-wrapper .read-title h3,
-  .aft-frontpage-feature-section-wrapper .read-title h3 a,
-  .above-footer-widget-section .read-title h3,
-  .above-footer-widget-section .read-title h3 a {
+  .aft-frontpage-feature-section-wrapper .read-title h3 a {
     font-size: 13px !important;
     line-height: 1.4 !important;
   }
@@ -713,10 +710,6 @@ body.custom-background { background-color: #780000; }
     max-width: 100% !important;
   }
   @media (max-width: 768px) {
-    .sr-breadcrumb-current {
-      max-width: 100% !important;
-      white-space: normal !important;
-    }
     .aft-main-banner-part .aft-slider-part,
     .af-main-banner-featured-posts .col-1 {
       width: 100% !important;
@@ -873,7 +866,8 @@ body.custom-background { background-color: #780000; }
   .sr-breadcrumb-nav {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow: hidden;
     gap: 6px;
     font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
     font-size: 12px;
@@ -887,6 +881,8 @@ body.custom-background { background-color: #780000; }
   .sr-breadcrumb-nav a:focus {
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
     gap: 5px;
     color: #FFFFFF !important;
     text-decoration: none !important;
@@ -895,10 +891,13 @@ body.custom-background { background-color: #780000; }
     -webkit-tap-highlight-color: transparent;
   }
   .sr-breadcrumb-sep {
+    flex-shrink: 0;
     color: rgba(255, 255, 255, 0.55);
     user-select: none;
   }
   .sr-breadcrumb-current {
+    flex: 1 1 auto;
+    min-width: 0;
     color: rgba(255, 255, 255, 0.9);
     font-weight: 400;
     max-width: 480px;
@@ -1231,6 +1230,10 @@ body.custom-background { background-color: #780000; }
     .sr-pt-title {
       font-size: 12px !important;
     }
+  }
+  .sr-detail-below-section .container-wrapper {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
   .sr-berita-utama-section {
     padding: 16px 0 4px 0 !important;
@@ -2656,7 +2659,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
 
   // Immediately hide homepage-only sections (Main News/Trending, Featured News, Berita Lainnya, Pagination) on subpages
   if (path !== '/' || searchQuery) {
-    document.querySelectorAll('.aft-main-banner-part, .aft-frontpage-feature-section-wrapper, .af-main-banner-featured-posts, .above-footer-widget-section, .morenews-pagination, #sr-semua-berita-heading, #sr-populer-topik-section, #sr-berita-utama-section').forEach(function (el) {
+    document.querySelectorAll('.aft-main-banner-part, .aft-frontpage-feature-section-wrapper, .af-main-banner-featured-posts, .morenews-pagination, #sr-semua-berita-heading, #sr-populer-topik-section, #sr-berita-utama-section').forEach(function (el) {
       el.style.display = 'none';
     });
   }
@@ -2792,6 +2795,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
   ];
 
   var sbRows = [];
+  var sbLoadedFromDb = false;
   if (mainEl && sbUrl && sbKey && window.supabase) {
     try {
       var sbClient = window.supabase.createClient(sbUrl, sbKey);
@@ -2800,19 +2804,16 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
         .select('*')
         .eq('published', true)
         .order('created_at', { ascending: false });
-      sbRows = (sbRes.data || []);
+      if (!sbRes.error) {
+        sbRows = (sbRes.data || []);
+        sbLoadedFromDb = true;
+      }
     } catch (e) {
       // Fail silently if Supabase is unreachable
     }
   }
-  if (sbRows.length < 10) {
-    var existingSlugs = {};
-    sbRows.forEach(function (r) { existingSlugs[r.slug] = true; });
-    DUMMY_ARTICLES.forEach(function (d) {
-      if (sbRows.length < 10 && !existingSlugs[d.slug]) {
-        sbRows.push(d);
-      }
-    });
+  if (!sbLoadedFromDb) {
+    sbRows = DUMMY_ARTICLES.slice();
   }
 
   function getArticleCategories(row) {
@@ -3875,6 +3876,48 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
       targetCard = a.closest('article, .read-single');
     }
   });
+  function renderJournalistBox(name) {
+    var safeName = String(name || 'Redaksi').replace(/</g, '&lt;');
+    return (
+      '<div style="display:flex;align-items:center;gap:9px;margin:0 0 14px;padding:0;border:none;background:transparent;font-family:\'Open Sans\',system-ui,-apple-system,sans-serif;">' +
+        '<div style="width:32px;height:32px;border-radius:50%;background:#9CA3AF;border:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>' +
+        '</div>' +
+        '<div style="min-width:0;">' +
+          '<div style="font-size:9px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#780000;line-height:1.2;">JURNALIS</div>' +
+          '<div style="display:flex;align-items:center;gap:5px;margin-top:1px;">' +
+            '<span style="font-size:12px;font-weight:700;color:#333333;line-height:1.2;">' + safeName + '</span>' +
+            '<span title="Jurnalis Terverifikasi" style="width:13px;height:13px;border-radius:50%;background:#C00000;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:700;flex-shrink:0;">&#10003;</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+  function showDetailSectionsBelow(detailEl) {
+    detailEl.style.marginBottom = '24px';
+    mainEl.insertBefore(detailEl, mainEl.firstChild);
+    var trendWrap = document.querySelector('.aft-frontpage-feature-section-wrapper');
+    var popSec = document.getElementById('sr-populer-topik-section');
+    var sbHeading = document.getElementById('sr-semua-berita-heading');
+    var anchor = detailEl.nextSibling;
+    if (trendWrap) {
+      trendWrap.style.display = '';
+      trendWrap.classList.add('sr-detail-below-section');
+      trendWrap.querySelectorAll('.af-main-banner-featured-posts').forEach(function (el) {
+        el.style.display = '';
+      });
+      mainEl.insertBefore(trendWrap, anchor);
+    }
+    if (popSec) {
+      popSec.style.display = '';
+      popSec.classList.add('sr-detail-below-section');
+      mainEl.insertBefore(popSec, sbHeading || anchor);
+    }
+    if (sbHeading) sbHeading.style.display = '';
+    articles.forEach(function (a, idx) {
+      a.style.display = idx < 6 ? '' : 'none';
+    });
+  }
   if (sbArticlesMap[path]) {
     var sbRow = sbArticlesMap[path];
     var sbCats = getArticleCategories(sbRow);
@@ -3885,19 +3928,58 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
     }).join(' ');
     setBreadcrumb([{ label: sbCat, href: sbCatHref }, { label: sbRow.title }]);
     articles.forEach(function (a) { a.style.display = 'none'; });
-    mainEl.insertBefore(makeBanner(sbCats.map(function (c) { return c.name; }).join(', '), 'Media Info Publik'), mainEl.firstChild);
     var sbDetail = document.createElement('article');
     sbDetail.style.cssText = 'background:#FFFFFF;border:1px solid #F5F5F5;padding:20px;';
     var sbDate = new Date(sbRow.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     var sbBody = (sbRow.content || '').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+    var shareUrl = window.location.origin + '/?berita=' + encodeURIComponent(sbRow.slug);
+    var topikLinks = sbCats.map(function (c) {
+      return '<a href="/?p=' + encodeURIComponent('/category/' + c.slug + '/') + '" style="display:inline-block;background:#F3F4F6;border:1px solid #E5E7EB;color:#333333;font-size:11px;font-weight:700;text-transform:uppercase;padding:5px 10px;border-radius:4px;text-decoration:none;">#' + c.name.replace(/</g, '&lt;') + '</a>';
+    }).join(' ');
+    var shareFooterHtml =
+      '<div style="margin-top:22px;padding-top:16px;border-top:1px solid #EAEAEA;font-family:\'Open Sans\',system-ui,-apple-system,sans-serif;">' +
+        '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:0.6px;color:#666666;text-transform:uppercase;"><i class="fas fa-tag" aria-hidden="true"></i> TOPIK:</span>' +
+          topikLinks +
+        '</div>' +
+        '<div style="padding-top:14px;border-top:1px solid #EAEAEA;display:flex;align-items:center;flex-wrap:wrap;gap:8px;">' +
+          '<span style="font-size:11px;font-weight:700;letter-spacing:0.6px;color:#666666;text-transform:uppercase;margin-right:4px;">BAGIKAN:</span>' +
+          '<a href="https://wa.me/?text=' + encodeURIComponent(sbRow.title + ' ' + shareUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke WhatsApp" style="width:32px;height:32px;border-radius:50%;background:#F3F4F6;border:1px solid #E5E7EB;color:#333333;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.07c-.24.68-1.4 1.3-1.94 1.38-.49.07-1.12.1-1.8-.11-.42-.13-.95-.31-1.64-.61-2.88-1.25-4.76-4.15-4.9-4.34-.14-.19-1.17-1.56-1.17-2.97 0-1.41.74-2.1 1-2.39.26-.29.57-.36.76-.36h.55c.18 0 .41-.07.64.49.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.67.79 1.96.93.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/></svg>' +
+          '</a>' +
+          '<a href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke Facebook" style="width:32px;height:32px;border-radius:50%;background:#F3F4F6;border:1px solid #E5E7EB;color:#333333;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>' +
+          '</a>' +
+          '<a href="https://twitter.com/intent/tweet?url=' + encodeURIComponent(shareUrl) + '&text=' + encodeURIComponent(sbRow.title) + '" target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke X" style="width:32px;height:32px;border-radius:50%;background:#F3F4F6;border:1px solid #E5E7EB;color:#333333;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>' +
+          '</a>' +
+          '<button type="button" id="sr-copy-link-btn" style="height:32px;padding:0 12px;border-radius:999px;background:#F3F4F6;border:1px solid #E5E7EB;color:#333333;font-size:11px;font-weight:700;letter-spacing:0.4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>' +
+            '<span>SALIN</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>';
     sbDetail.innerHTML =
       '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' + sbCatBadges + '</div>' +
       '<h1 style="margin:0 0 10px;color:#333333;font-size:21px;line-height:1.3;">' + sbRow.title.replace(/</g, '&lt;') + '</h1>' +
-      '<div style="margin-bottom:14px;color:#666666;font-size:12px;">' + (sbRow.author || 'Redaksi').replace(/</g, '&lt;') + ' &bull; ' + sbDate + '</div>' +
+      '<div style="margin-bottom:14px;color:#666666;font-size:12px;"><i class="far fa-clock" aria-hidden="true"></i> ' + sbDate + '</div>' +
+      renderJournalistBox(sbRow.author || 'Redaksi') +
       (sbRow.image_url ? '<div style="margin-bottom:16px;"><img src="' + sbRow.image_url + '" alt="" style="width:100%;max-height:420px;object-fit:cover;"></div>' : '') +
-      '<div style="color:#333333;font-size:13.5px;line-height:1.7;">' + sbBody + '</div>';
+      '<div style="color:#333333;font-size:13.5px;line-height:1.7;">' + sbBody + '</div>' +
+      shareFooterHtml;
     document.title = sbRow.title + ' — Media Info Publik';
-    mainEl.appendChild(sbDetail);
+    showDetailSectionsBelow(sbDetail);
+    var copyBtn = document.getElementById('sr-copy-link-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var labelSpan = copyBtn.querySelector('span');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl);
+        }
+        if (labelSpan) labelSpan.textContent = 'TERSALIN!';
+        setTimeout(function () { if (labelSpan) labelSpan.textContent = 'SALIN'; }, 2000);
+      });
+    }
   } else if (targetCard) {
     var titleEl = targetCard.querySelector('.read-title h3, .read-title h4, .entry-title');
     var imgEl = targetCard.querySelector('img');
@@ -3909,7 +3991,6 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
     var catHref = catLinkEl ? (catLinkEl.getAttribute('href') || '') : '';
     setBreadcrumb([{ label: catLabel, href: catHref }, { label: titleText }]);
     articles.forEach(function (a) { a.style.display = 'none'; });
-    mainEl.insertBefore(makeBanner('Berita', 'Media Info Publik'), mainEl.firstChild);
     var detail = document.createElement('article');
     detail.style.cssText = 'background:#FFFFFF;border:1px solid #F5F5F5;padding:20px;';
     detail.innerHTML =
@@ -3917,7 +3998,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
       (metaEl ? '<div style="margin-bottom:14px;color:#666666;font-size:12px;">' + metaEl.innerHTML + '</div>' : '') +
       (imgEl ? '<div style="margin-bottom:16px;"><img src="' + imgEl.getAttribute('src') + '" alt="" style="width:100%;max-height:420px;object-fit:cover;"></div>' : '') +
       (descEl ? '<div style="color:#333333;font-size:13.5px;line-height:1.7;">' + descEl.innerHTML + '</div>' : '<p style="color:#333333;">Ringkasan artikel lokal.</p>');
-    mainEl.appendChild(detail);
+    showDetailSectionsBelow(detail);
   }
 })();
 </script>
