@@ -3404,6 +3404,18 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
         return '<div class="sr-red-card"><div class="sr-red-role">' + escR(item.role) + '</div><div class="sr-red-name">' + escR(item.name) + '</div></div>';
       }).join('');
       var perwakilanHtml = pwList.map(function (item) {
+        if (item.hasStructured) {
+          return (
+            '<div class="sr-red-card">' +
+              '<div class="sr-red-role">' + escR(item.wilayah) + '</div>' +
+              '<div class="sr-red-meta" style="margin-top:6px;line-height:1.65;">' +
+                '<div><strong>Kaperwil:</strong> ' + escR(item.kaperwil) + '</div>' +
+                '<div><strong>Kabiro:</strong> ' + escR(item.kabiro) + '</div>' +
+                '<div><strong>Wartawan:</strong> ' + escR(item.wartawan) + '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
         return (
           '<div class="sr-red-card">' +
             '<div class="sr-red-role">' + escR(item.wilayah) + '</div>' +
@@ -3416,37 +3428,8 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
         return '<div class="sr-red-row"><div class="sr-red-row-lbl">' + escR(item.kota) + '</div><div class="sr-red-row-val">' + escR(item.nama) + '</div></div>';
       }).join('');
 
-      var totalAnggota = pimpinanUmumName && pimpinanUmumName !== '-' ? 1 : 0;
-      pList.forEach(function (item) {
-        if (item.name && item.name !== '-') totalAnggota += item.name.split(/&bull;|•/).length;
-      });
-      tkList.forEach(function (item) {
-        if (item.name && item.name !== '-') totalAnggota += 1;
-      });
-      pwList.forEach(function (item) {
-        if (item.nama && item.nama !== '-') totalAnggota += 1;
-        if (item.sub && item.sub.indexOf('Repenson Sipautar') !== -1) totalAnggota += 2;
-      });
-      lpList.forEach(function (item) {
-        if (item.nama && item.nama !== '-') totalAnggota += 1;
-      });
-      var totalWilayah = pwList.length + lpList.length;
-
       redWrap.innerHTML =
         '<div class="sr-red-wrap">' +
-          '<div class="sr-red-dash">' +
-            '<div class="sr-red-dash-grid">' +
-              '<div class="sr-red-dash-item">' +
-                '<div class="sr-red-dash-ico"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>' +
-                '<div><div class="sr-red-dash-val">' + totalAnggota + '</div><div class="sr-red-dash-lbl">Total anggota redaksi</div></div>' +
-              '</div>' +
-              '<div class="sr-red-dash-item">' +
-                '<div class="sr-red-dash-ico"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>' +
-                '<div><div class="sr-red-dash-val">' + totalWilayah + '</div><div class="sr-red-dash-lbl">Wilayah perwakilan</div></div>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-
           '<div class="sr-red-top">' +
             '<div class="sr-red-role">Pimpinan Umum</div>' +
             '<div class="sr-red-name">' + escR(pimpinanUmumName || 'Irarahmadani Rambe') + '</div>' +
@@ -3502,6 +3485,17 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
               return { pos: raw, kabiro: '', wartawan: '' };
             };
             var escSub = function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+            var pwMap = {};
+            var pwOrder = [];
+            var cleanEmpty = function (v) {
+              var s = String(v || '').trim();
+              return (!s || s === '-') ? '' : s;
+            };
+            var mergeVal = function (prev, next) {
+              if (!next) return prev;
+              if (!prev) return next;
+              return prev.toLowerCase() === next.toLowerCase() ? prev : prev + ', ' + next;
+            };
             r.data.forEach(function (row) {
               var jab = String(row.jabatan || '').trim();
               var nm = String(row.nama || '-').trim();
@@ -3520,14 +3514,14 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
                 tkDyn.push({ role: row.keterangan || jab || 'Tim Khusus', name: nm });
               } else if (row.section === 'perwakilan') {
                 var mPw = parseMeta(row.keterangan);
-                var subParts = [];
-                if (mPw.kabiro) subParts.push('Kabiro: ' + escSub(mPw.kabiro));
-                if (mPw.wartawan) subParts.push('Wartawan: ' + escSub(mPw.wartawan));
-                pwDyn.push({
-                  wilayah: (mPw.pos ? mPw.pos + ' ' : '') + jab,
-                  nama: nm,
-                  sub: subParts.join(' &bull; ')
-                });
+                var pwKey = jab.toLowerCase();
+                if (!pwMap[pwKey]) {
+                  pwMap[pwKey] = { wilayah: jab, kaperwil: '', kabiro: '', wartawan: '', hasStructured: true };
+                  pwOrder.push(pwKey);
+                }
+                pwMap[pwKey].kaperwil = mergeVal(pwMap[pwKey].kaperwil, cleanEmpty(nm));
+                pwMap[pwKey].kabiro = mergeVal(pwMap[pwKey].kabiro, cleanEmpty(mPw.kabiro));
+                pwMap[pwKey].wartawan = mergeVal(pwMap[pwKey].wartawan, cleanEmpty(mPw.wartawan));
               } else if (row.section === 'lampung') {
                 var mLp = parseMeta(row.keterangan);
                 var lpExtra = [];
@@ -3539,6 +3533,7 @@ var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof H
                 });
               }
             });
+            pwDyn = pwOrder.map(function (k) { return pwMap[k]; });
             var pDyn = pusatOrder.map(function (k) {
               return { role: pusatMap[k].role, name: pusatMap[k].names.join(' &bull; ') };
             });
