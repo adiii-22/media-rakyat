@@ -870,8 +870,23 @@
       });
 
       logoutBtn.addEventListener('click', async function () {
-        await client.auth.signOut();
-        checkSession();
+        logoutBtn.disabled = true;
+        try {
+          await client.auth.signOut({ scope: 'local' });
+        } catch (_) {}
+        try {
+          Object.keys(localStorage).forEach(function (k) {
+            if (k.indexOf('sb-') === 0 && k.indexOf('auth-token') !== -1) {
+              localStorage.removeItem(k);
+            }
+          });
+        } catch (_) {}
+        logoutBtn.disabled = false;
+        authSection.classList.remove('hidden');
+        dashSection.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        statusBox.classList.add('hidden');
+        if (typeof resetFormMode === 'function') resetFormMode();
       });
 
       var allArticles = [];
@@ -1164,9 +1179,13 @@
         submitBtn.textContent = editingRow ? 'Menyimpan...' : 'Mengunggah...';
 
         try {
-          var sessRes = await client.auth.getSession();
-          var activeSession = sessRes.data && sessRes.data.session;
-          if (!activeSession || !activeSession.user) {
+          var userRes = await client.auth.getUser();
+          var activeUser = userRes.data && userRes.data.user;
+          if (!activeUser) {
+            var refRes = await client.auth.refreshSession();
+            activeUser = refRes.data && refRes.data.user;
+          }
+          if (!activeUser) {
             showStatus('Sesi login telah berakhir. Silakan login kembali.', 'error');
             checkSession();
             return;
@@ -1210,7 +1229,7 @@
           } else {
             payload.slug = slugify(title);
             payload.published = true;
-            payload.user_id = activeSession.user.id;
+            payload.user_id = activeUser.id;
             res = await client.from('articles').insert(payload).select();
           }
           if (res.error) {
