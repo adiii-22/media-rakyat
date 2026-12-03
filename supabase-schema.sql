@@ -149,3 +149,53 @@ create index if not exists idx_articles_is_headline on public.articles (is_headl
 -- Kolom multi-foto (foto pertama tetap disimpan di image_url)
 alter table public.articles
   add column if not exists images jsonb not null default '[]'::jsonb;
+
+-- Tabel Pengaturan Situs (Logo, Sertifikat, Iklan 10 Slot, Tema, & Profil Media)
+create table if not exists public.site_settings (
+  id text primary key default 'default',
+  media_name text not null default 'Media Info Publik',
+  whatsapp_number text not null default '',
+  logo_url text not null default '/assets/logo-mip.jpg?v=2',
+  certificate_image text not null default '',
+  promo_ad_image text not null default '',
+  top_ads jsonb not null default '["","","","","","","","","",""]'::jsonb,
+  primary_color text not null default '#780000',
+  accent_color text not null default '#C00000',
+  about_who text not null default '',
+  kode_etik text not null default '',
+  pedoman_media_siber text not null default '',
+  redaksi_content text not null default '',
+  kontak_pengaduan text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+alter table public.site_settings enable row level security;
+
+grant select on public.site_settings to anon, authenticated;
+grant insert, update, delete on public.site_settings to authenticated;
+
+drop policy if exists "Public can read site settings" on public.site_settings;
+create policy "Public can read site settings"
+  on public.site_settings
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Authenticated users can insert site settings" on public.site_settings;
+create policy "Authenticated users can insert site settings"
+  on public.site_settings
+  for insert
+  to authenticated
+  with check (true);
+
+drop policy if exists "Authenticated users can update site settings" on public.site_settings;
+create policy "Authenticated users can update site settings"
+  on public.site_settings
+  for update
+  to authenticated
+  using (true)
+  with check (true);
+
+insert into public.site_settings (id)
+values ('default')
+on conflict (id) do nothing;

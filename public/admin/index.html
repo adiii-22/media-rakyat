@@ -377,25 +377,54 @@
     }
     .alert.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
     .alert.success { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    #articles-list-card { padding: 16px 20px; }
+    #articles-list-card h2 { font-size: 16px; margin-bottom: 10px; }
     .article-item {
-      border-bottom: 1px solid var(--border);
-      padding: 14px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    .article-item:last-child { border-bottom: none; }
-    .article-thumb {
-      width: 68px;
-      height: 52px;
-      object-fit: cover;
-      border-radius: 4px;
       border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #FAFAFA;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .article-item:hover {
+      border-color: var(--navy);
+      background: #FFFFFF;
+    }
+    .article-thumb,
+    .article-thumb-empty {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      object-fit: cover;
+      border-radius: 3px;
       flex-shrink: 0;
+      display: block;
+    }
+    .article-thumb-empty {
+      background: #E2E8F0;
+      color: #64748B;
+      font-size: 9px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .article-info { flex: 1; min-width: 0; }
-    .article-item h4 { margin: 0 0 4px; color: var(--navy); font-size: 13.5px; line-height: 1.38; }
+    .article-item h4 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
     .article-meta { font-size: 11.5px; color: var(--muted); }
     .article-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .cat-chip:hover { border-color: var(--navy); background: #FFF5F5; color: var(--navy); }
@@ -438,7 +467,14 @@
     }
     .list-toolbar input[type="text"] { flex: 1 1 160px; }
     .list-toolbar select { flex: 0 0 150px; }
-    .articles-scroll { max-height: 760px; overflow-y: auto; padding-right: 4px; }
+    .articles-scroll {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
     .badge-pill {
       display: inline-block;
       padding: 2px 7px;
@@ -474,8 +510,7 @@
       .form-actions .btn { width: 100%; text-align: center; }
       .list-toolbar { gap: 8px; }
       .list-toolbar input, .list-toolbar select { flex: 1 1 100%; width: 100%; }
-      .article-item { flex-direction: column; padding: 12px; gap: 10px; }
-      .article-thumb { width: 100%; height: 160px; }
+      .article-thumb, .article-thumb-empty { width: 100%; aspect-ratio: 16 / 9; height: auto; }
       .article-actions { width: 100%; justify-content: flex-start !important; flex-wrap: wrap; }
       .modal-backdrop { padding: 14px 18px; }
       .modal-body { padding: 18px 22px; }
@@ -490,6 +525,7 @@
     body.is-embed main { max-width: 100%; margin: 0 auto; padding: 0; }
     body.is-embed .card, body.is-embed .card.sticky-form { border: none !important; border-radius: 0 !important; box-shadow: none !important; margin-bottom: 0 !important; background: transparent !important; padding: 10px 24px 24px !important; }
     @media (max-width: 640px) { body.is-embed .card.sticky-form { padding: 8px 14px 16px !important; } }
+    body.is-embed #site-settings-card,
     body.is-embed #articles-list-card,
     body.is-embed #redaksi-admin-card { display: none !important; }
     body:not(.is-embed):not(.is-editing) #editor-form-card { display: none !important; }
@@ -499,7 +535,8 @@
     .red-inline-add { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px; }
     .red-inline-field { flex: 1 1 140px; display: flex; flex-direction: column; gap: 3px; }
     .red-inline-field label { margin: 0; font-size: 11px; color: #555555; font-weight: 600; }
-    .red-inline-add input, .red-inline-add select { width: 100%; flex: 1 1 150px; margin-bottom: 0; padding: 7px 10px; font-size: 12.5px; }
+    .red-inline-add > input, .red-inline-add > select { width: 100%; flex: 1 1 150px; margin-bottom: 0; padding: 7px 10px; font-size: 12.5px; }
+    .red-inline-field input, .red-inline-field select { width: 100%; flex: 0 0 auto; margin-bottom: 0; padding: 7px 10px; font-size: 12.5px; }
     .red-table-wrap { overflow-x: auto; background: #FFFFFF; border: 1px solid var(--border); border-radius: 4px; }
     .red-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .red-table th, .red-table td { padding: 8px 10px; border-bottom: 1px solid #F0F0F0; text-align: left; vertical-align: middle; }
@@ -541,6 +578,63 @@
       border: 1px solid #E5E7EB !important;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
     }
+    #site-settings-card { grid-column: 1 / -1; }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .settings-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .top-ads-admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .top-ad-admin-item {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px;
+      background: #FAFAFA;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .top-ad-admin-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #FFFFFF;
+      border: 1px dashed #CBD5E1;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      overflow: hidden;
+    }
+    .top-ad-admin-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .top-ad-admin-actions {
+      display: flex;
+      gap: 4px;
+    }
+    .top-ad-admin-actions button {
+      flex: 1;
+      padding: 4px 6px;
+      font-size: 10.5px;
+    }
   </style>
 </head>
 <body>
@@ -574,6 +668,43 @@
 
     <section id="dashboard-section" class="hidden">
       <div class="grid-2">
+        <div id="site-settings-card" class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <h2 style="margin:0;">Sertifikat &amp; Iklan</h2>
+          </div>
+          <form id="site-settings-form">
+            <div class="settings-grid">
+              <div class="settings-field">
+                <label>Sertifikat Media</label>
+                <div class="top-ad-admin-item" style="max-width:200px;">
+                  <div class="top-ad-admin-thumb">
+                    <img id="set-cert-preview" src="" alt="Preview Sertifikat" class="hidden" style="object-fit:contain;padding:4px;" />
+                    <span id="set-cert-empty">Belum ada</span>
+                  </div>
+                  <div class="top-ad-admin-actions">
+                    <button type="button" id="set-cert-upload-btn" class="btn btn-ghost btn-sm">Upload</button>
+                    <button type="button" id="set-cert-clear-btn" class="btn btn-ghost btn-sm hidden">Hapus</button>
+                    <input id="set-cert-file" type="file" accept="image/*" style="display:none;" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-field" style="margin-bottom:14px;">
+              <label>Pilih Berita Utama (4 Slot)</label>
+              <div id="headline-slots-admin-grid" class="top-ads-admin-grid"></div>
+            </div>
+
+            <div class="settings-field" style="margin-bottom:14px;">
+              <label>Iklan (10 Slot Banner Atas)</label>
+              <div id="top-ads-admin-grid" class="top-ads-admin-grid"></div>
+            </div>
+
+            <div id="settings-status-box" class="alert hidden" style="margin-bottom:12px;"></div>
+            <button type="submit" id="save-settings-btn" class="btn">Simpan Sertifikat &amp; Iklan</button>
+          </form>
+        </div>
+
         <div id="editor-form-card" class="card sticky-form" style="padding: 28px;">
           <form id="article-form">
             <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-bottom:12px;">
@@ -848,6 +979,7 @@
           logoutBtn.classList.remove('hidden');
           loadArticles();
           if (!isEmbed && typeof loadRedaksi === 'function') loadRedaksi();
+          if (!isEmbed && typeof loadSiteSettings === 'function') loadSiteSettings();
         } else {
           if (session) await client.auth.signOut();
           authSection.classList.remove('hidden');
@@ -866,7 +998,8 @@
         var res = await client.auth.signInWithPassword({ email: ADMIN_EMAIL, password: password });
         if (res.error) return showStatus('Login gagal: Username atau password salah.', 'error');
         statusBox.classList.add('hidden');
-        checkSession();
+
+      checkSession();
       });
 
       logoutBtn.addEventListener('click', async function () {
@@ -1039,6 +1172,177 @@
 
       cancelEditBtn.addEventListener('click', resetFormMode);
 
+      function openEditArticleModal(row) {
+        if (!row) return;
+        var editPhotoFile = null;
+        var editPhotoUrl = row.image_url || '';
+        var modalEl = document.getElementById('article-modal');
+        var modalTitleLabel = document.getElementById('modal-title-label');
+        var modalHeadEl = document.getElementById('modal-head');
+        var modalFloatClose = document.getElementById('modal-float-close-btn');
+        var modalBodyEl = document.getElementById('modal-article-body');
+        var modalFootEl = document.getElementById('modal-article-foot');
+        if (!modalEl || !modalBodyEl || !modalFootEl) return;
+
+        if (modalHeadEl) modalHeadEl.classList.remove('hidden');
+        if (modalFloatClose) modalFloatClose.classList.add('hidden');
+        if (modalTitleLabel) modalTitleLabel.textContent = 'Edit Artikel';
+
+        modalBodyEl.innerHTML =
+          '<div class="settings-field" style="margin-bottom:12px;">' +
+            '<label for="modal-edit-title">Judul Artikel</label>' +
+            '<input id="modal-edit-title" type="text" style="margin-bottom:0;" />' +
+          '</div>' +
+          '<div class="settings-field" style="margin-bottom:12px;">' +
+            '<label>Foto Artikel</label>' +
+            '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">' +
+              '<img id="modal-edit-img-preview" src="" alt="" style="width:120px;height:68px;object-fit:cover;border-radius:4px;border:1px solid var(--border);display:none;" />' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button type="button" id="modal-edit-photo-btn" class="btn btn-ghost btn-sm">Ganti Foto</button>' +
+                '<button type="button" id="modal-edit-photo-del" class="btn btn-ghost btn-sm">Hapus Foto</button>' +
+                '<input id="modal-edit-photo-file" type="file" accept="image/*" style="display:none;" />' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="settings-field" style="margin-bottom:12px;">' +
+            '<label for="modal-edit-author">Penulis</label>' +
+            '<input id="modal-edit-author" type="text" style="margin-bottom:0;" />' +
+          '</div>' +
+          '<div class="settings-field" style="margin-bottom:0;">' +
+            '<label for="modal-edit-content">Isi Artikel</label>' +
+            '<textarea id="modal-edit-content" rows="8" style="margin-bottom:0;resize:vertical;"></textarea>' +
+          '</div>';
+
+        var titleEl = document.getElementById('modal-edit-title');
+        var authorEl = document.getElementById('modal-edit-author');
+        var contentEl = document.getElementById('modal-edit-content');
+        var imgPreview = document.getElementById('modal-edit-img-preview');
+        var photoBtn = document.getElementById('modal-edit-photo-btn');
+        var photoDel = document.getElementById('modal-edit-photo-del');
+        var photoFile = document.getElementById('modal-edit-photo-file');
+
+        if (titleEl) titleEl.value = row.title || '';
+        if (authorEl) authorEl.value = row.author || 'Redaksi';
+        if (contentEl) contentEl.value = row.content || '';
+        function syncModalImg(src) {
+          if (!imgPreview) return;
+          if (src) {
+            imgPreview.src = src;
+            imgPreview.style.display = 'block';
+            if (photoDel) photoDel.style.display = '';
+          } else {
+            imgPreview.src = '';
+            imgPreview.style.display = 'none';
+            if (photoDel) photoDel.style.display = 'none';
+          }
+        }
+        syncModalImg(editPhotoUrl);
+
+        if (photoBtn && photoFile) {
+          photoBtn.addEventListener('click', function () { photoFile.click(); });
+          photoFile.addEventListener('change', function () {
+            var f = photoFile.files && photoFile.files[0];
+            if (!f) return;
+            var err = validatePhoto(f);
+            if (err) return showStatus(err, 'error');
+            editPhotoFile = f;
+            var reader = new FileReader();
+            reader.onload = function (ev) { syncModalImg(ev.target.result || ''); };
+            reader.readAsDataURL(f);
+          });
+        }
+        if (photoDel) {
+          photoDel.addEventListener('click', function () {
+            editPhotoFile = null;
+            editPhotoUrl = '';
+            if (photoFile) photoFile.value = '';
+            syncModalImg('');
+          });
+        }
+
+        modalFootEl.innerHTML =
+          '<button type="button" id="modal-edit-delete-btn" class="btn btn-danger btn-sm" style="margin-right:auto;">Hapus Artikel</button>' +
+          '<button type="button" id="modal-edit-cancel-btn" class="btn btn-ghost btn-sm">Batal</button>' +
+          '<button type="button" id="modal-edit-save-btn" class="btn btn-sm">Simpan Perubahan</button>';
+        modalFootEl.classList.remove('hidden');
+
+        var saveBtn = document.getElementById('modal-edit-save-btn');
+        var cancelBtn = document.getElementById('modal-edit-cancel-btn');
+        var delBtn = document.getElementById('modal-edit-delete-btn');
+
+        function closeEditModal() {
+          modalEl.classList.add('hidden');
+          document.body.classList.remove('modal-open');
+          modalFootEl.classList.add('hidden');
+          modalFootEl.innerHTML = '';
+        }
+
+        if (cancelBtn) cancelBtn.addEventListener('click', closeEditModal);
+        if (saveBtn) {
+          saveBtn.addEventListener('click', async function () {
+            var newTitle = titleEl ? titleEl.value.trim() : '';
+            var newAuthor = (authorEl ? authorEl.value.trim() : '') || 'Redaksi';
+            var newContent = contentEl ? contentEl.value.trim() : '';
+            if (!newTitle) return showStatus('Judul artikel wajib diisi.', 'error');
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Menyimpan...';
+
+            var finalImg = editPhotoUrl;
+            if (editPhotoFile) {
+              var ext = (editPhotoFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+              var imgPath = 'articles/art-' + Date.now() + '.' + ext;
+              var up = await client.storage.from('article-images').upload(imgPath, editPhotoFile, { upsert: true });
+              if (up.error) {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Simpan Perubahan';
+                return showStatus('Gagal upload foto: ' + up.error.message, 'error');
+              }
+              finalImg = client.storage.from('article-images').getPublicUrl(imgPath).data.publicUrl;
+            }
+
+            var upd = await client.from('articles').update({
+              title: newTitle,
+              author: newAuthor,
+              content: newContent,
+              image_url: finalImg || null,
+              images: finalImg ? [finalImg] : []
+            }).eq('id', row.id).select();
+
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Simpan Perubahan';
+            if (upd.error) return showStatus('Gagal menyimpan artikel: ' + upd.error.message, 'error');
+            showStatus('Artikel berhasil diperbarui.', 'success');
+            closeEditModal();
+            loadArticles();
+          });
+        }
+
+        if (delBtn) {
+          delBtn.addEventListener('click', async function () {
+            if (delBtn.getAttribute('data-confirm') !== '1') {
+              delBtn.setAttribute('data-confirm', '1');
+              delBtn.textContent = 'Yakin Hapus?';
+              return;
+            }
+            delBtn.disabled = true;
+            delBtn.textContent = 'Menghapus...';
+            var d = await client.from('articles').delete().eq('id', row.id).select();
+            if (d.error) {
+              delBtn.disabled = false;
+              delBtn.textContent = 'Hapus Artikel';
+              return showStatus('Gagal menghapus: ' + d.error.message, 'error');
+            }
+            if (editingRow && editingRow.id === row.id) resetFormMode();
+            showStatus('Artikel berhasil dihapus.', 'success');
+            closeEditModal();
+            loadArticles();
+          });
+        }
+
+        modalEl.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+      }
+
       function renderArticlesList() {
         var listEl = document.getElementById('articles-list');
         var q = (searchInput.value || '').trim().toLowerCase();
@@ -1058,7 +1362,7 @@
         });
 
         if (filtered.length === 0) {
-          listEl.innerHTML = '<p style="color:#777;text-align:center;padding:24px 0;">Tidak ada artikel yang sesuai filter.</p>';
+          listEl.innerHTML = '<p style="grid-column:1/-1;color:#777;text-align:center;padding:24px 0;">Tidak ada artikel yang sesuai filter.</p>';
           return;
         }
 
@@ -1066,78 +1370,17 @@
         filtered.forEach(function (row) {
           var item = document.createElement('div');
           item.className = 'article-item';
-          var tgl = new Date(row.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-          var cats = (Array.isArray(row.categories) && row.categories.length > 0)
-            ? row.categories.map(function (c) { return (typeof c === 'string' ? c : (c && c.name)) || ''; }).filter(Boolean)
-            : [row.category || 'Nasional'];
-          var badgesHtml = (row.is_headline ? '<span class="badge-pill is-hl">Berita Utama</span>' : '') +
-            cats.map(function (c) { return '<span class="badge-pill">' + c.replace(/</g, '&lt;') + '</span>'; }).join('');
-
+          item.title = row.title || '';
           item.innerHTML =
-            (row.image_url ? '<img class="article-thumb" src="' + row.image_url + '" alt="" />' : '') +
+            (row.image_url
+              ? '<img class="article-thumb" src="' + row.image_url + '" alt="" />'
+              : '<div class="article-thumb-empty">Tanpa Foto</div>') +
             '<div class="article-info">' +
-              '<div style="margin-bottom:4px;">' + badgesHtml + '</div>' +
-              '<h4>' + row.title.replace(/</g, '&lt;') + '</h4>' +
-              '<div class="article-meta">' + (row.author || 'Redaksi').replace(/</g, '&lt;') + ' &bull; ' + tgl + '</div>' +
-            '</div>' +
-            '<div class="article-actions" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
-              '<button class="btn btn-sm ' + (row.is_headline ? '' : 'btn-ghost') + '" type="button" data-headline="' + row.id + '" style="' + (row.is_headline ? 'background:#780000;border-color:#780000;color:#FFFFFF;' : '') + '">' + (row.is_headline ? 'Utama &#10003;' : '+ Utama') + '</button>' +
-              '<button class="btn btn-ghost btn-sm" type="button" data-edit="' + row.id + '">Edit</button>' +
-              '<button class="btn btn-danger btn-sm" type="button" data-del="' + row.id + '">Hapus</button>' +
+              '<h4>' + (row.title || '').replace(/</g, '&lt;') + '</h4>' +
             '</div>';
 
-          item.querySelector('[data-headline]').addEventListener('click', async function () {
-            var hBtn = this;
-            hBtn.disabled = true;
-            var nextVal = !row.is_headline;
-            var u = await client.from('articles').update({ is_headline: nextVal }).eq('id', row.id).select();
-            if (u.error) {
-              hBtn.disabled = false;
-              return showStatus('Gagal mengubah status Berita Utama: ' + u.error.message, 'error');
-            }
-            if (!u.data || u.data.length === 0) {
-              hBtn.disabled = false;
-              return showStatus('Gagal mengubah status Berita Utama: tidak memiliki izin update.', 'error');
-            }
-            showStatus(nextVal ? 'Artikel ditambahkan ke Berita Utama.' : 'Artikel dihapus dari Berita Utama.', 'success');
-            loadArticles();
-          });
-
-          item.querySelector('[data-edit]').addEventListener('click', function () {
-            startEditArticle(row);
-          });
-
-          item.querySelector('[data-del]').addEventListener('click', async function () {
-            var btn = this;
-            if (btn.getAttribute('data-confirm') !== '1') {
-              btn.setAttribute('data-confirm', '1');
-              btn.textContent = 'Yakin Hapus?';
-              btn.style.background = '#7f1d1d';
-              setTimeout(function () {
-                if (btn.isConnected) {
-                  btn.removeAttribute('data-confirm');
-                  btn.textContent = 'Hapus';
-                  btn.style.background = '';
-                }
-              }, 4000);
-              return;
-            }
-            btn.disabled = true;
-            btn.textContent = 'Menghapus...';
-            var d = await client.from('articles').delete().eq('id', row.id).select();
-            if (d.error) {
-              btn.disabled = false;
-              btn.textContent = 'Hapus';
-              return showStatus('Gagal menghapus: ' + d.error.message, 'error');
-            }
-            if (!d.data || d.data.length === 0) {
-              btn.disabled = false;
-              btn.textContent = 'Hapus';
-              return showStatus('Gagal menghapus: Artikel tidak ditemukan atau tidak memiliki izin.', 'error');
-            }
-            if (editingRow && editingRow.id === row.id) resetFormMode();
-            showStatus('Artikel berhasil dihapus.', 'success');
-            loadArticles();
+          item.addEventListener('click', function () {
+            openEditArticleModal(row);
           });
           listEl.appendChild(item);
         });
@@ -1145,6 +1388,147 @@
 
       searchInput.addEventListener('input', renderArticlesList);
       catFilter.addEventListener('change', renderArticlesList);
+
+      var selectedHeadlineIds = ['', '', '', ''];
+
+      function openPickHeadlineModal(slotIdx) {
+        var modalEl = document.getElementById('article-modal');
+        var modalTitleLabel = document.getElementById('modal-title-label');
+        var modalHeadEl = document.getElementById('modal-head');
+        var modalFloatClose = document.getElementById('modal-float-close-btn');
+        var modalBodyEl = document.getElementById('modal-article-body');
+        var modalFootEl = document.getElementById('modal-article-foot');
+        if (!modalEl || !modalBodyEl || !modalFootEl) return;
+
+        if (modalHeadEl) modalHeadEl.classList.remove('hidden');
+        if (modalFloatClose) modalFloatClose.classList.add('hidden');
+        if (modalTitleLabel) modalTitleLabel.textContent = 'Pilih Berita Utama #' + (slotIdx + 1);
+
+        modalBodyEl.innerHTML =
+          '<input type="text" id="modal-hl-search" placeholder="Cari judul berita..." style="margin-bottom:12px;" />' +
+          '<div id="modal-hl-grid" class="articles-scroll" style="max-height:420px;"></div>';
+
+        modalFootEl.innerHTML = '<button type="button" id="modal-hl-close-btn" class="btn btn-ghost btn-sm">Tutup</button>';
+        modalFootEl.classList.remove('hidden');
+
+        function closePickModal() {
+          modalEl.classList.add('hidden');
+          document.body.classList.remove('modal-open');
+          modalFootEl.classList.add('hidden');
+          modalFootEl.innerHTML = '';
+        }
+
+        document.getElementById('modal-hl-close-btn').addEventListener('click', closePickModal);
+
+        var searchEl = document.getElementById('modal-hl-search');
+        var gridEl = document.getElementById('modal-hl-grid');
+
+        function renderPickGrid() {
+          var q = (searchEl.value || '').trim().toLowerCase();
+          var rows = allArticles.filter(function (a) {
+            return !q || (a.title || '').toLowerCase().indexOf(q) !== -1;
+          });
+          if (rows.length === 0) {
+            gridEl.innerHTML = '<p style="grid-column:1/-1;color:#777;text-align:center;padding:20px 0;">Tidak ada berita ditemukan.</p>';
+            return;
+          }
+          gridEl.innerHTML = '';
+          rows.forEach(function (a) {
+            var card = document.createElement('div');
+            card.className = 'article-item';
+            var isPicked = String(selectedHeadlineIds[slotIdx]) === String(a.id);
+            if (isPicked) card.style.borderColor = 'var(--navy)';
+            card.innerHTML =
+              (a.image_url
+                ? '<img class="article-thumb" src="' + a.image_url + '" alt="" />'
+                : '<div class="article-thumb-empty">Tanpa Foto</div>') +
+              '<div class="article-info"><h4>' + (a.title || '').replace(/</g, '&lt;') + '</h4></div>';
+            card.addEventListener('click', function () {
+              selectedHeadlineIds[slotIdx] = String(a.id);
+              renderHeadlineSlotsGrid();
+              closePickModal();
+            });
+            gridEl.appendChild(card);
+          });
+        }
+
+        searchEl.addEventListener('input', renderPickGrid);
+        renderPickGrid();
+
+        modalEl.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+      }
+
+      function renderHeadlineSlotsGrid() {
+        var grid = document.getElementById('headline-slots-admin-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        for (var i = 0; i < 4; i++) {
+          (function (slotIdx) {
+            var artId = selectedHeadlineIds[slotIdx];
+            var art = artId ? allArticles.find(function (a) { return String(a.id) === String(artId); }) : null;
+
+            var card = document.createElement('div');
+            card.className = 'top-ad-admin-item';
+
+            var thumb = document.createElement('div');
+            thumb.className = 'top-ad-admin-thumb';
+            if (art && art.image_url) {
+              var img = document.createElement('img');
+              img.src = art.image_url;
+              img.alt = art.title || '';
+              thumb.appendChild(img);
+            } else {
+              thumb.textContent = art ? 'Tanpa Foto' : ('Utama ' + (slotIdx + 1));
+            }
+            card.appendChild(thumb);
+
+            if (art && art.title) {
+              card.title = art.title;
+              var titleDiv = document.createElement('div');
+              titleDiv.style.cssText = 'font-size:10px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+              titleDiv.textContent = art.title;
+              card.appendChild(titleDiv);
+            }
+
+            var actions = document.createElement('div');
+            actions.className = 'top-ad-admin-actions';
+
+            var pickBtn = document.createElement('button');
+            pickBtn.type = 'button';
+            pickBtn.className = 'btn btn-ghost btn-sm';
+            pickBtn.textContent = art ? 'Ganti' : 'Pilih';
+            pickBtn.addEventListener('click', function () { openPickHeadlineModal(slotIdx); });
+            actions.appendChild(pickBtn);
+
+            if (art) {
+              var clearBtn = document.createElement('button');
+              clearBtn.type = 'button';
+              clearBtn.className = 'btn btn-ghost btn-sm';
+              clearBtn.textContent = 'Hapus';
+              clearBtn.addEventListener('click', function () {
+                selectedHeadlineIds[slotIdx] = '';
+                renderHeadlineSlotsGrid();
+              });
+              actions.appendChild(clearBtn);
+            }
+
+            card.appendChild(actions);
+            grid.appendChild(card);
+          })(i);
+        }
+      }
+
+      function populateHeadlineSelect() {
+        var hlRows = allArticles.filter(function (a) { return !!a.is_headline; });
+        var hasAnySelected = selectedHeadlineIds.some(Boolean);
+        if (!hasAnySelected && hlRows.length > 0) {
+          for (var i = 0; i < 4; i++) {
+            selectedHeadlineIds[i] = hlRows[i] ? String(hlRows[i].id) : '';
+          }
+        }
+        renderHeadlineSlotsGrid();
+      }
 
       async function loadArticles() {
         var listEl = document.getElementById('articles-list');
@@ -1155,6 +1539,7 @@
         }
         allArticles = res.data || [];
         renderArticlesList();
+        populateHeadlineSelect();
       }
 
       document.getElementById('article-form').addEventListener('submit', async function (e) {
@@ -1187,7 +1572,8 @@
           }
           if (!activeUser) {
             showStatus('Sesi login telah berakhir. Silakan login kembali.', 'error');
-            checkSession();
+
+      checkSession();
             return;
           }
 
@@ -1760,6 +2146,301 @@
           }
           showStatus('Data awal redaksi berhasil dimuat ke Supabase!', 'success');
           loadRedaksi();
+        });
+      }
+
+      // === Pengaturan Sertifikat & Iklan ===
+      var DEFAULT_SITE_SETTINGS = {
+        certificate_image: '',
+        promo_ad_image: '',
+        top_ads: []
+      };
+      var SITE_SETTINGS_SELECT = 'certificate_image,promo_ad_image,top_ads';
+      var pendingCertFile = null;
+      var pendingCertDataUrl = '';
+      var currentCertUrl = '';
+      var currentTopAds = new Array(10).fill('');
+      var pendingTopAdFiles = new Array(10).fill(null);
+      var pendingTopAdDataUrls = new Array(10).fill('');
+      var currentSiteSettings = Object.assign({}, DEFAULT_SITE_SETTINGS);
+
+      var topAdsAdminGrid = document.getElementById('top-ads-admin-grid');
+      var setForm = document.getElementById('site-settings-form');
+      var setCertFileInput = document.getElementById('set-cert-file');
+      var setCertUploadBtn = document.getElementById('set-cert-upload-btn');
+      var setCertClearBtn = document.getElementById('set-cert-clear-btn');
+      var setCertPreview = document.getElementById('set-cert-preview');
+      var setCertEmpty = document.getElementById('set-cert-empty');
+      var setStatusBox = document.getElementById('settings-status-box');
+      var saveSettingsBtn = document.getElementById('save-settings-btn');
+
+      function showSettingsStatus(msg, type) {
+        if (!setStatusBox) return;
+        setStatusBox.textContent = msg;
+        setStatusBox.className = 'alert ' + (type || 'info');
+        setStatusBox.classList.remove('hidden');
+      }
+
+      function updateCertPreview() {
+        var certSrc = pendingCertDataUrl || currentCertUrl || '';
+        if (setCertPreview && setCertEmpty && setCertClearBtn && setCertUploadBtn) {
+          if (certSrc) {
+            setCertPreview.src = certSrc;
+            setCertPreview.classList.remove('hidden');
+            setCertEmpty.classList.add('hidden');
+            setCertClearBtn.classList.remove('hidden');
+            setCertUploadBtn.textContent = 'Ganti';
+          } else {
+            setCertPreview.src = '';
+            setCertPreview.classList.add('hidden');
+            setCertEmpty.classList.remove('hidden');
+            setCertClearBtn.classList.add('hidden');
+            setCertUploadBtn.textContent = 'Upload';
+          }
+        }
+      }
+
+      function renderTopAdsAdminGrid() {
+        if (!topAdsAdminGrid) return;
+        topAdsAdminGrid.innerHTML = '';
+        for (var i = 0; i < 10; i++) {
+          (function (slotIdx) {
+            var src = pendingTopAdDataUrls[slotIdx] || currentTopAds[slotIdx] || '';
+            var card = document.createElement('div');
+            card.className = 'top-ad-admin-item';
+
+            var thumb = document.createElement('div');
+            thumb.className = 'top-ad-admin-thumb';
+            if (src) {
+              var img = document.createElement('img');
+              img.src = src;
+              img.alt = 'Iklan ' + (slotIdx + 1);
+              thumb.appendChild(img);
+            } else {
+              thumb.textContent = 'Iklan ' + (slotIdx + 1);
+            }
+            card.appendChild(thumb);
+
+            var actions = document.createElement('div');
+            actions.className = 'top-ad-admin-actions';
+
+            var fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.style.display = 'none';
+
+            var upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'btn btn-ghost btn-sm';
+            upBtn.textContent = src ? 'Ganti' : 'Upload';
+            upBtn.addEventListener('click', function () { fileInput.click(); });
+
+            fileInput.addEventListener('change', function () {
+              var f = fileInput.files && fileInput.files[0];
+              if (!f) return;
+              var err = validatePhoto(f);
+              if (err) {
+                showSettingsStatus(err, 'error');
+                fileInput.value = '';
+                return;
+              }
+              pendingTopAdFiles[slotIdx] = f;
+              var reader = new FileReader();
+              reader.onload = function (ev) {
+                pendingTopAdDataUrls[slotIdx] = ev.target.result || '';
+                renderTopAdsAdminGrid();
+              };
+              reader.readAsDataURL(f);
+            });
+
+            actions.appendChild(upBtn);
+            actions.appendChild(fileInput);
+
+            if (src) {
+              var delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'btn btn-ghost btn-sm';
+              delBtn.textContent = 'Hapus';
+              delBtn.addEventListener('click', function () {
+                pendingTopAdFiles[slotIdx] = null;
+                pendingTopAdDataUrls[slotIdx] = '';
+                currentTopAds[slotIdx] = '';
+                renderTopAdsAdminGrid();
+              });
+              actions.appendChild(delBtn);
+            }
+
+            card.appendChild(actions);
+            topAdsAdminGrid.appendChild(card);
+          })(i);
+        }
+      }
+
+      function fillSettingsForm(s) {
+        var merged = Object.assign({}, DEFAULT_SITE_SETTINGS, s || {});
+        currentSiteSettings = merged;
+        currentCertUrl = (merged.certificate_image || '').trim();
+        pendingCertFile = null;
+        pendingCertDataUrl = '';
+        var arrTop = Array.isArray(merged.top_ads) ? merged.top_ads : [];
+        currentTopAds = [];
+        for (var ti = 0; ti < 10; ti++) {
+          currentTopAds.push(typeof arrTop[ti] === 'string' ? arrTop[ti].trim() : '');
+        }
+        pendingTopAdFiles = new Array(10).fill(null);
+        pendingTopAdDataUrls = new Array(10).fill('');
+        renderTopAdsAdminGrid();
+        updateCertPreview();
+      }
+
+      try {
+        var cachedSite = localStorage.getItem('mip_site_settings');
+        if (cachedSite) {
+          fillSettingsForm(JSON.parse(cachedSite));
+        } else {
+          fillSettingsForm(DEFAULT_SITE_SETTINGS);
+        }
+      } catch (e) {
+        fillSettingsForm(DEFAULT_SITE_SETTINGS);
+      }
+
+      async function loadSiteSettings() {
+        try {
+          var res = await client
+            .from('site_settings')
+            .select(SITE_SETTINGS_SELECT)
+            .eq('id', 'default')
+            .limit(1);
+          if (!res.error && res.data && res.data.length > 0) {
+            var row = Object.assign({}, DEFAULT_SITE_SETTINGS, res.data[0]);
+            try { localStorage.setItem('mip_site_settings', JSON.stringify(row)); } catch (e) {}
+            fillSettingsForm(row);
+          }
+        } catch (e) {}
+      }
+
+      if (setCertUploadBtn && setCertFileInput) {
+        setCertUploadBtn.addEventListener('click', function () {
+          setCertFileInput.click();
+        });
+        setCertFileInput.addEventListener('change', function () {
+          var f = setCertFileInput.files && setCertFileInput.files[0];
+          if (!f) return;
+          var err = validatePhoto(f);
+          if (err) {
+            showSettingsStatus(err, 'error');
+            setCertFileInput.value = '';
+            return;
+          }
+          pendingCertFile = f;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            pendingCertDataUrl = ev.target.result || '';
+            updateCertPreview();
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+
+      if (setCertClearBtn) {
+        setCertClearBtn.addEventListener('click', function () {
+          pendingCertFile = null;
+          pendingCertDataUrl = '';
+          currentCertUrl = '';
+          if (setCertFileInput) setCertFileInput.value = '';
+          updateCertPreview();
+        });
+      }
+
+      if (setForm) {
+        setForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          if (setStatusBox) setStatusBox.classList.add('hidden');
+          if (saveSettingsBtn) {
+            saveSettingsBtn.disabled = true;
+            saveSettingsBtn.textContent = 'Menyimpan...';
+          }
+
+          var finalCertUrl = currentCertUrl || '';
+          if (pendingCertFile) {
+            var cExt = (pendingCertFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+            var certPath = 'branding/sertifikat-' + Date.now() + '.' + cExt;
+            var upCert = await client.storage.from('article-images').upload(certPath, pendingCertFile, {
+              cacheControl: '3600',
+              upsert: true
+            });
+            if (upCert.error) {
+              if (saveSettingsBtn) {
+                saveSettingsBtn.disabled = false;
+                saveSettingsBtn.textContent = 'Simpan Sertifikat & Iklan';
+              }
+              return showSettingsStatus('Gagal upload sertifikat: ' + upCert.error.message, 'error');
+            }
+            var pubCert = client.storage.from('article-images').getPublicUrl(certPath);
+            finalCertUrl = pubCert.data.publicUrl;
+          }
+
+          var finalTopAds = currentTopAds.slice();
+          for (var ti = 0; ti < 10; ti++) {
+            var tFile = pendingTopAdFiles[ti];
+            if (tFile) {
+              var tExt = (tFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+              var tPath = 'promo/top-ad-' + (ti + 1) + '-' + Date.now() + '.' + tExt;
+              var upTop = await client.storage.from('article-images').upload(tPath, tFile, {
+                cacheControl: '3600',
+                upsert: true
+              });
+              if (upTop.error) {
+                if (saveSettingsBtn) {
+                  saveSettingsBtn.disabled = false;
+                  saveSettingsBtn.textContent = 'Simpan Sertifikat & Iklan';
+                }
+                return showSettingsStatus('Gagal upload Iklan ' + (ti + 1) + ': ' + upTop.error.message, 'error');
+              }
+              var pubTop = client.storage.from('article-images').getPublicUrl(tPath);
+              finalTopAds[ti] = pubTop.data.publicUrl;
+            }
+          }
+
+          var payload = Object.assign({}, DEFAULT_SITE_SETTINGS, currentSiteSettings, {
+            certificate_image: finalCertUrl,
+            promo_ad_image: '',
+            top_ads: finalTopAds
+          });
+
+          try { localStorage.setItem('mip_site_settings', JSON.stringify(payload)); } catch (errLs) {}
+          fillSettingsForm(payload);
+
+          var upRes = await client
+            .from('site_settings')
+            .upsert(Object.assign({ id: 'default', updated_at: new Date().toISOString() }, payload), { onConflict: 'id' })
+            .select();
+
+          if (allArticles.length > 0) {
+            var hlSet = {};
+            selectedHeadlineIds.forEach(function (id) { if (id) hlSet[String(id)] = true; });
+            for (var hi = 0; hi < allArticles.length; hi++) {
+              var aRow = allArticles[hi];
+              var shouldBeHl = !!hlSet[String(aRow.id)];
+              if (Boolean(aRow.is_headline) !== shouldBeHl) {
+                await client.from('articles').update({ is_headline: shouldBeHl }).eq('id', aRow.id).select();
+              }
+            }
+            loadArticles();
+          }
+
+          if (saveSettingsBtn) {
+            saveSettingsBtn.disabled = false;
+            saveSettingsBtn.textContent = 'Simpan Sertifikat & Iklan';
+          }
+
+          if (upRes.error) {
+            return showSettingsStatus(
+              'Tersimpan di browser ini, namun gagal menyimpan ke database (' + upRes.error.message + '). Pastikan tabel site_settings sudah dibuat.',
+              'info'
+            );
+          }
+          showSettingsStatus('Pengaturan Berita Utama, Sertifikat, dan Iklan berhasil disimpan!', 'success');
         });
       }
 
