@@ -696,11 +696,6 @@
             </div>
 
             <div class="settings-field" style="margin-bottom:14px;">
-              <label>Pilih Berita Utama (4 Slot)</label>
-              <div id="headline-slots-admin-grid" class="top-ads-admin-grid"></div>
-            </div>
-
-            <div class="settings-field" style="margin-bottom:14px;">
               <label>Iklan (10 Slot Banner Atas)</label>
               <div id="top-ads-admin-grid" class="top-ads-admin-grid"></div>
             </div>
@@ -748,7 +743,6 @@
             <input type="text" id="filter-search" placeholder="Cari judul atau penulis..." />
             <select id="filter-category">
               <option value="">Semua Kategori</option>
-              <option value="headline">Berita Utama Saja</option>
               <option value="kabar-daerah">Kabar Daerah</option>
               <option value="nasional">Nasional</option>
               <option value="internasional">Internasional</option>
@@ -1347,7 +1341,6 @@
             (row.author || '').toLowerCase().indexOf(q) !== -1;
           if (!matchQ) return false;
           if (!fCat) return true;
-          if (fCat === 'headline') return !!row.is_headline;
           var slugs = Array.isArray(row.category_slugs) && row.category_slugs.length > 0
             ? row.category_slugs
             : [row.category_slug || 'nasional'];
@@ -1381,147 +1374,6 @@
 
       searchInput.addEventListener('input', renderArticlesList);
       catFilter.addEventListener('change', renderArticlesList);
-
-      var selectedHeadlineIds = ['', '', '', ''];
-
-      function openPickHeadlineModal(slotIdx) {
-        var modalEl = document.getElementById('article-modal');
-        var modalTitleLabel = document.getElementById('modal-title-label');
-        var modalHeadEl = document.getElementById('modal-head');
-        var modalFloatClose = document.getElementById('modal-float-close-btn');
-        var modalBodyEl = document.getElementById('modal-article-body');
-        var modalFootEl = document.getElementById('modal-article-foot');
-        if (!modalEl || !modalBodyEl || !modalFootEl) return;
-
-        if (modalHeadEl) modalHeadEl.classList.remove('hidden');
-        if (modalFloatClose) modalFloatClose.classList.add('hidden');
-        if (modalTitleLabel) modalTitleLabel.textContent = 'Pilih Berita Utama #' + (slotIdx + 1);
-
-        modalBodyEl.innerHTML =
-          '<input type="text" id="modal-hl-search" placeholder="Cari judul berita..." style="margin-bottom:12px;" />' +
-          '<div id="modal-hl-grid" class="articles-scroll" style="max-height:420px;"></div>';
-
-        modalFootEl.innerHTML = '<button type="button" id="modal-hl-close-btn" class="btn btn-ghost btn-sm">Tutup</button>';
-        modalFootEl.classList.remove('hidden');
-
-        function closePickModal() {
-          modalEl.classList.add('hidden');
-          document.body.classList.remove('modal-open');
-          modalFootEl.classList.add('hidden');
-          modalFootEl.innerHTML = '';
-        }
-
-        document.getElementById('modal-hl-close-btn').addEventListener('click', closePickModal);
-
-        var searchEl = document.getElementById('modal-hl-search');
-        var gridEl = document.getElementById('modal-hl-grid');
-
-        function renderPickGrid() {
-          var q = (searchEl.value || '').trim().toLowerCase();
-          var rows = allArticles.filter(function (a) {
-            return !q || (a.title || '').toLowerCase().indexOf(q) !== -1;
-          });
-          if (rows.length === 0) {
-            gridEl.innerHTML = '<p style="grid-column:1/-1;color:#777;text-align:center;padding:20px 0;">Tidak ada berita ditemukan.</p>';
-            return;
-          }
-          gridEl.innerHTML = '';
-          rows.forEach(function (a) {
-            var card = document.createElement('div');
-            card.className = 'article-item';
-            var isPicked = String(selectedHeadlineIds[slotIdx]) === String(a.id);
-            if (isPicked) card.style.borderColor = 'var(--navy)';
-            card.innerHTML =
-              (a.image_url
-                ? '<img class="article-thumb" src="' + a.image_url + '" alt="" />'
-                : '<div class="article-thumb-empty">Tanpa Foto</div>') +
-              '<div class="article-info"><h4>' + (a.title || '').replace(/</g, '&lt;') + '</h4></div>';
-            card.addEventListener('click', function () {
-              selectedHeadlineIds[slotIdx] = String(a.id);
-              renderHeadlineSlotsGrid();
-              closePickModal();
-            });
-            gridEl.appendChild(card);
-          });
-        }
-
-        searchEl.addEventListener('input', renderPickGrid);
-        renderPickGrid();
-
-        modalEl.classList.remove('hidden');
-        document.body.classList.add('modal-open');
-      }
-
-      function renderHeadlineSlotsGrid() {
-        var grid = document.getElementById('headline-slots-admin-grid');
-        if (!grid) return;
-        grid.innerHTML = '';
-        for (var i = 0; i < 4; i++) {
-          (function (slotIdx) {
-            var artId = selectedHeadlineIds[slotIdx];
-            var art = artId ? allArticles.find(function (a) { return String(a.id) === String(artId); }) : null;
-
-            var card = document.createElement('div');
-            card.className = 'top-ad-admin-item';
-
-            var thumb = document.createElement('div');
-            thumb.className = 'top-ad-admin-thumb';
-            if (art && art.image_url) {
-              var img = document.createElement('img');
-              img.src = art.image_url;
-              img.alt = art.title || '';
-              thumb.appendChild(img);
-            } else {
-              thumb.textContent = art ? 'Tanpa Foto' : ('Utama ' + (slotIdx + 1));
-            }
-            card.appendChild(thumb);
-
-            if (art && art.title) {
-              card.title = art.title;
-              var titleDiv = document.createElement('div');
-              titleDiv.style.cssText = 'font-size:10px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
-              titleDiv.textContent = art.title;
-              card.appendChild(titleDiv);
-            }
-
-            var actions = document.createElement('div');
-            actions.className = 'top-ad-admin-actions';
-
-            var pickBtn = document.createElement('button');
-            pickBtn.type = 'button';
-            pickBtn.className = 'btn btn-ghost btn-sm';
-            pickBtn.textContent = art ? 'Ganti' : 'Pilih';
-            pickBtn.addEventListener('click', function () { openPickHeadlineModal(slotIdx); });
-            actions.appendChild(pickBtn);
-
-            if (art) {
-              var clearBtn = document.createElement('button');
-              clearBtn.type = 'button';
-              clearBtn.className = 'btn btn-ghost btn-sm';
-              clearBtn.textContent = 'Hapus';
-              clearBtn.addEventListener('click', function () {
-                selectedHeadlineIds[slotIdx] = '';
-                renderHeadlineSlotsGrid();
-              });
-              actions.appendChild(clearBtn);
-            }
-
-            card.appendChild(actions);
-            grid.appendChild(card);
-          })(i);
-        }
-      }
-
-      function populateHeadlineSelect() {
-        var hlRows = allArticles.filter(function (a) { return !!a.is_headline; });
-        var hasAnySelected = selectedHeadlineIds.some(Boolean);
-        if (!hasAnySelected && hlRows.length > 0) {
-          for (var i = 0; i < 4; i++) {
-            selectedHeadlineIds[i] = hlRows[i] ? String(hlRows[i].id) : '';
-          }
-        }
-        renderHeadlineSlotsGrid();
-      }
 
       async function syncRemovedCategoriesInDb(rows) {
         if (!Array.isArray(rows) || rows.length === 0) return false;
@@ -1570,7 +1422,6 @@
         allArticles = res.data || [];
         await syncRemovedCategoriesInDb(allArticles);
         renderArticlesList();
-        populateHeadlineSelect();
       }
 
       document.getElementById('article-form').addEventListener('submit', async function (e) {
@@ -2449,19 +2300,6 @@
             .upsert(Object.assign({ id: 'default', updated_at: new Date().toISOString() }, payload), { onConflict: 'id' })
             .select();
 
-          if (allArticles.length > 0) {
-            var hlSet = {};
-            selectedHeadlineIds.forEach(function (id) { if (id) hlSet[String(id)] = true; });
-            for (var hi = 0; hi < allArticles.length; hi++) {
-              var aRow = allArticles[hi];
-              var shouldBeHl = !!hlSet[String(aRow.id)];
-              if (Boolean(aRow.is_headline) !== shouldBeHl) {
-                await client.from('articles').update({ is_headline: shouldBeHl }).eq('id', aRow.id).select();
-              }
-            }
-            loadArticles();
-          }
-
           if (saveSettingsBtn) {
             saveSettingsBtn.disabled = false;
             saveSettingsBtn.textContent = 'Simpan Sertifikat & Iklan';
@@ -2473,7 +2311,7 @@
               'info'
             );
           }
-          showSettingsStatus('Pengaturan Berita Utama, Sertifikat, dan Iklan berhasil disimpan!', 'success');
+          showSettingsStatus('Sertifikat dan Iklan berhasil disimpan!', 'success');
         });
       }
 

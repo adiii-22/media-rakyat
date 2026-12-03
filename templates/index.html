@@ -1154,7 +1154,8 @@ body.custom-background { background-color: #780000; }
   .sr-pt-img {
     position: relative !important;
     width: 100% !important;
-    aspect-ratio: 1 / 1 !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9 !important;
     background: #F5F5F5;
     overflow: hidden !important;
   }
@@ -2342,7 +2343,7 @@ body.custom-background { background-color: #780000; }
   .sr-skel-row-img { flex: 0 0 220px; width: 220px; height: 145px; }
   .sr-skel-row > div:last-child { padding: 12px 16px; justify-content: center; }
   .sr-skel-pt-card { background: #FFF; border: 1px solid #D0D0D0; overflow: hidden; display: flex; flex-direction: column; }
-  .sr-skel-pt-img { width: 100%; aspect-ratio: 1 / 1; }
+  .sr-skel-pt-img { width: 100%; aspect-ratio: 16 / 9; }
   .sr-skel-pt-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
   .sr-skel-trending { display: flex; flex-direction: row; background: #FFF; border: 1px solid #D0D0D0; border-radius: 6px; overflow: hidden; }
   .sr-skel-trending-img { flex: 0 0 38%; width: 38%; height: 200px; }
@@ -2599,25 +2600,6 @@ body.custom-background { background-color: #780000; }
 
     <!-- end slider-section -->
 
-  <section id="sr-berita-utama-section" class="aft-blocks sr-berita-utama-section">
-    <div class="container-wrapper">
-      <div class="sr-berita-utama-box">
-        <div class="sr-bu-header">
-          <h2 class="widget-title header-after1">
-            <span class="heading-line-before"></span>
-            <span class="heading-line">Berita Utama</span>
-            <span class="heading-line-after"></span>
-          </h2>
-          <div class="sr-bu-nav">
-            <button type="button" id="sr-bu-prev" class="sr-bu-btn" aria-label="Geser Kiri">&#8249;</button>
-            <button type="button" id="sr-bu-next" class="sr-bu-btn" aria-label="Geser Kanan">&#8250;</button>
-          </div>
-        </div>
-        <div id="sr-berita-utama-track" class="sr-bu-track"><div class="sr-skel-bu"><div class="sr-skel sr-skel-bu-img"></div><div class="sr-skel-bu-body"><div class="sr-skel sr-skel-line" style="width:85%;height:15px;"></div><div class="sr-skel sr-skel-line" style="width:55%;"></div></div></div></div>
-      </div>
-    </div>
-  </section>
-  
             <section
                     class="aft-blocks aft-main-banner-section banner-carousel-1-wrap bg-fixed  morenews-customizer aft-banner-layout-3 aft-banner-order-1"
                     data-background="">
@@ -2639,7 +2621,7 @@ body.custom-background { background-color: #780000; }
     </div>
                         
 <div class="af-widget-carousel aft-carousel">
-  <div id="sr-berita-terbaru-list" class="sr-berita-terbaru-list"><div class="sr-skel-row"><div class="sr-skel sr-skel-row-img"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div class="sr-skel sr-skel-line" style="width:92%;"></div><div class="sr-skel sr-skel-line" style="width:65%;"></div></div></div><div class="sr-skel-row"><div class="sr-skel sr-skel-row-img"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div class="sr-skel sr-skel-line" style="width:92%;"></div><div class="sr-skel sr-skel-line" style="width:65%;"></div></div></div><div class="sr-skel-row"><div class="sr-skel sr-skel-row-img"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div class="sr-skel sr-skel-line" style="width:92%;"></div><div class="sr-skel sr-skel-line" style="width:65%;"></div></div></div></div>
+  <div id="sr-berita-terbaru-list" class="sr-populer-topik-grid"><div class="sr-skel-pt-card"><div class="sr-skel sr-skel-pt-img"></div><div class="sr-skel-pt-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div><div class="sr-skel-pt-card"><div class="sr-skel sr-skel-pt-img"></div><div class="sr-skel-pt-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div><div class="sr-skel-pt-card"><div class="sr-skel sr-skel-pt-img"></div><div class="sr-skel-pt-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div><div class="sr-skel-pt-card"><div class="sr-skel sr-skel-pt-img"></div><div class="sr-skel-pt-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div></div>
   <div class="af-main-navcontrols af-slick-navcontrols"></div>
 </div>        </div>
     </div>
@@ -3041,17 +3023,16 @@ body.custom-background { background-color: #780000; }
       }
 
       if (sbRows.length > 0) {
-        var beritaUtamaTrack = document.getElementById('sr-berita-utama-track');
-        if (beritaUtamaTrack) {
-          var headlineRows = sbRows.filter(function (r) { return r.is_headline === true; });
-          if (headlineRows.length === 0 && sbRows.length > 0) {
-            headlineRows = [sbRows[0]];
-          }
-          beritaUtamaTrack.classList.add('sr-smooth-reveal');
-          beritaUtamaTrack.innerHTML = headlineRows.map(function (r) {
+        // Sync Berita Terbaru (#sr-berita-terbaru-list) with 8 newest articles using Populer Topik card layout
+        var beritaTerbaruList = document.getElementById('sr-berita-terbaru-list');
+        if (beritaTerbaruList) {
+          var navCtrl = document.querySelector('.aft-slider-part .af-main-navcontrols') || document.querySelector('.af-main-navcontrols');
+          if (navCtrl) navCtrl.innerHTML = '';
+          beritaTerbaruList.classList.add('sr-smooth-reveal');
+          beritaTerbaruList.innerHTML = sbRows.slice(0, 8).map(function (r) {
             var href = '/?berita=' + encodeURIComponent(r.slug);
             var titleSafe = r.title.replace(/</g, '&lt;');
-            var buCatsHtml = getArticleCategories(r).map(function (c) {
+            var btCatsHtml = getArticleCategories(r).map(function (c) {
               return '<a class="sr-trending-cat" href="/?p=' + encodeURIComponent('/category/' + c.slug + '/') + '">' + c.name.replace(/</g, '&lt;') + '</a>';
             }).join('');
             var authorSafe = (r.author || 'Redaksi').replace(/</g, '&lt;');
@@ -3060,105 +3041,14 @@ body.custom-background { background-color: #780000; }
               ? '<img src="' + r.image_url + '" alt="' + titleSafe.replace(/"/g, '&quot;') + '" loading="lazy">'
               : '';
             return (
-              '<article class="sr-bu-card">' +
-                '<div class="sr-bu-img">' +
-                  '<a class="sr-bu-img-link" href="' + href + '">' + imgTag + '</a>' +
-                  '<div class="sr-trending-cats">' + buCatsHtml + '</div>' +
+              '<article class="sr-pt-card">' +
+                '<div class="sr-pt-img">' +
+                  '<a class="sr-pt-img-link" href="' + href + '">' + imgTag + '</a>' +
+                  '<div class="sr-trending-cats">' + btCatsHtml + '</div>' +
                 '</div>' +
-                '<div class="sr-bu-body">' +
-                  '<h3 class="sr-bu-title"><a href="' + href + '">' + titleSafe + '</a></h3>' +
-                  '<div class="sr-bu-meta">' +
-                    '<span><i class="far fa-user-circle"></i> ' + authorSafe + '</span>' +
-                    '<span><i class="far fa-clock" aria-hidden="true"></i> ' + dateStr + '</span>' +
-                  '</div>' +
-                '</div>' +
-              '</article>'
-            );
-          }).join('');
-
-          var buPrev = document.getElementById('sr-bu-prev');
-          var buNext = document.getElementById('sr-bu-next');
-          var goNextSlide = function () {
-            var step = beritaUtamaTrack.clientWidth || 300;
-            if (beritaUtamaTrack.scrollLeft + step >= beritaUtamaTrack.scrollWidth - 10) {
-              beritaUtamaTrack.scrollTo({ left: 0, behavior: 'smooth' });
-            } else {
-              beritaUtamaTrack.scrollBy({ left: step, behavior: 'smooth' });
-            }
-          };
-          var goPrevSlide = function () {
-            var step = beritaUtamaTrack.clientWidth || 300;
-            if (beritaUtamaTrack.scrollLeft <= 10) {
-              beritaUtamaTrack.scrollTo({ left: beritaUtamaTrack.scrollWidth, behavior: 'smooth' });
-            } else {
-              beritaUtamaTrack.scrollBy({ left: -step, behavior: 'smooth' });
-            }
-          };
-          if (buPrev) buPrev.addEventListener('click', goPrevSlide);
-          if (buNext) buNext.addEventListener('click', goNextSlide);
-
-          var buAutoTimer = null;
-          var startBuAuto = function () {
-            if (buAutoTimer || headlineRows.length <= 1) return;
-            buAutoTimer = setInterval(goNextSlide, 5000);
-          };
-          var stopBuAuto = function () {
-            if (buAutoTimer) {
-              clearInterval(buAutoTimer);
-              buAutoTimer = null;
-            }
-          };
-          startBuAuto();
-          beritaUtamaTrack.addEventListener('mouseenter', stopBuAuto);
-          beritaUtamaTrack.addEventListener('mouseleave', startBuAuto);
-          beritaUtamaTrack.addEventListener('touchstart', stopBuAuto, { passive: true });
-          beritaUtamaTrack.addEventListener('touchend', startBuAuto, { passive: true });
-
-          var isDown = false, startX = 0, scrollStart = 0;
-          beritaUtamaTrack.addEventListener('mousedown', function (ev) {
-            isDown = true;
-            stopBuAuto();
-            startX = ev.pageX;
-            scrollStart = beritaUtamaTrack.scrollLeft;
-            beritaUtamaTrack.classList.add('is-dragging');
-          });
-          window.addEventListener('mouseup', function () {
-            if (!isDown) return;
-            isDown = false;
-            beritaUtamaTrack.classList.remove('is-dragging');
-            startBuAuto();
-          });
-          beritaUtamaTrack.addEventListener('mousemove', function (ev) {
-            if (!isDown) return;
-            ev.preventDefault();
-            beritaUtamaTrack.scrollLeft = scrollStart - (ev.pageX - startX);
-          });
-        }
-
-        // Sync Berita Terbaru (#sr-berita-terbaru-list) with 3 newest articles stacked vertically without text over image
-        var beritaTerbaruList = document.getElementById('sr-berita-terbaru-list');
-        if (beritaTerbaruList) {
-          var navCtrl = document.querySelector('.aft-slider-part .af-main-navcontrols') || document.querySelector('.af-main-navcontrols');
-          if (navCtrl) navCtrl.innerHTML = '';
-          beritaTerbaruList.classList.add('sr-smooth-reveal');
-          beritaTerbaruList.innerHTML = sbRows.slice(0, 3).map(function (r) {
-            var href = '/?berita=' + encodeURIComponent(r.slug);
-            var titleSafe = r.title.replace(/</g, '&lt;');
-            var catsHtml = getArticleCategories(r).map(function (c) {
-              return '<a class="sr-bt-cat" href="/?p=' + encodeURIComponent('/category/' + c.slug + '/') + '">' + c.name.replace(/</g, '&lt;') + '</a>';
-            }).join('');
-            var authorSafe = (r.author || 'Redaksi').replace(/</g, '&lt;');
-            var dateStr = new Date(r.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-            var imgTag = r.image_url
-              ? '<img src="' + r.image_url + '" alt="' + titleSafe.replace(/"/g, '&quot;') + '" loading="lazy" />'
-              : '';
-            return (
-              '<article class="sr-bt-card">' +
-                '<a class="sr-bt-thumb" href="' + href + '">' + imgTag + '</a>' +
-                '<div class="sr-bt-body">' +
-                  '<div class="sr-bt-cats">' + catsHtml + '</div>' +
-                  '<h3 class="sr-bt-title"><a href="' + href + '">' + titleSafe + '</a></h3>' +
-                  '<div class="sr-bt-meta">' +
+                '<div class="sr-pt-body">' +
+                  '<h3 class="sr-pt-title"><a href="' + href + '">' + titleSafe + '</a></h3>' +
+                  '<div class="sr-pt-meta">' +
                     '<span><i class="far fa-user-circle"></i> ' + authorSafe + '</span>' +
                     '<span><i class="far fa-clock" aria-hidden="true"></i> ' + dateStr + '</span>' +
                   '</div>' +
