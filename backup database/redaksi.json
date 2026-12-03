@@ -1,0 +1,389 @@
+[
+  {
+    "id": "de871bf1-534e-4698-95fc-eba53b02dcb1",
+    "section": "pusat",
+    "jabatan": "Konsultan Hukum",
+    "nama": "MUHAMMAD HADI SUSANDRA LUBIS",
+    "keterangan": "",
+    "sort_order": 2,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "afc46aba-a86b-4897-b68d-712b0e1c9a71",
+    "section": "tim_khusus",
+    "jabatan": "Tim Khusus Redaksi & Investigasi",
+    "nama": "Ibnu Agusmar",
+    "keterangan": "",
+    "sort_order": 11,
+    "created_at": "2026-11-30T08:17:23.564523+00:00"
+  },
+  {
+    "id": "a20eb70a-44a2-4f49-b75b-2d4de58fc94d",
+    "section": "pusat",
+    "jabatan": "Pimpinan Umum",
+    "nama": "Irarahmadani Rambe",
+    "keterangan": "",
+    "sort_order": 1,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "3aaabae1-b3ef-417f-ac07-54b3db5fad61",
+    "section": "pusat",
+    "jabatan": "Dewan Pembina",
+    "nama": "Torkis Hasibuan",
+    "keterangan": "",
+    "sort_order": 3,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "fc3099c7-8183-4dd0-a5e1-e5774b364754",
+    "section": "pusat",
+    "jabatan": "Dewan Pembina",
+    "nama": "Armen Sunasi Harap",
+    "keterangan": "",
+    "sort_order": 3,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "e4f2806b-ea8f-4eaf-b49c-9eb66a44dfc8",
+    "section": "pusat",
+    "jabatan": "Dewan Penasehat",
+    "nama": "Lamudin Regar, S.H.",
+    "keterangan": "",
+    "sort_order": 4,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "e1e8cb3b-874b-4794-b08e-9e0e1d20afa3",
+    "section": "pusat",
+    "jabatan": "Investigasi Lapangan",
+    "nama": "Bismar Siregar, S.E.",
+    "keterangan": "",
+    "sort_order": 5,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "a8bad84b-6fa0-4012-b4d6-3c98161f8faf",
+    "section": "pusat",
+    "jabatan": "Redaksi",
+    "nama": "Ibnu Agusmar",
+    "keterangan": "",
+    "sort_order": 7,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "fe0cb3cb-bcec-4120-a7ec-587ad31bd55d",
+    "section": "pusat",
+    "jabatan": "Koordinator Liputan",
+    "nama": "Willy SH",
+    "keterangan": "",
+    "sort_order": 9,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "90a9a264-d302-4491-a41c-dafced09f9c6",
+    "section": "tim_khusus",
+    "jabatan": "Tim Khusus Redaksi & Investigasi",
+    "nama": "Alpansyah Lubis",
+    "keterangan": "Perekrutan Anggota",
+    "sort_order": 11,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "d1da4d73-d41e-4dd1-ab73-4ddfa58073bd",
+    "section": "tim_khusus",
+    "jabatan": "Tim Khusus Redaksi & Investigasi",
+    "nama": "Susanto",
+    "keterangan": "Perekrutan Anggota",
+    "sort_order": 12,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "801c3ad9-d2d1-45a2-a28b-abca483c82b4",
+    "section": "tim_khusus",
+    "jabatan": "Tim Khusus Redaksi & Investigasi",
+    "nama": "Hendra Sitorus",
+    "keterangan": "Tim Investigasi",
+    "sort_order": 13,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "aa4388e4-4c1b-4571-8b9c-081b0c317947",
+    "section": "perwakilan",
+    "jabatan": "Kalimantan Timur",
+    "nama": "Lisa Intan",
+    "keterangan": "Kaperwil",
+    "sort_order": 20,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "0a8eea40-5b99-4586-9b5b-95445282ad1b",
+    "section": "perwakilan",
+    "jabatan": "Kalimantan Timur (Kota Berau)",
+    "nama": "-",
+    "keterangan": "Kabiro",
+    "sort_order": 20,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "46d12071-9e86-4e37-bb8f-505bc109ae2d",
+    "section": "perwakilan",
+    "jabatan": "Jakarta Pusat",
+    "nama": "Adi Saputra",
+    "keterangan": "Kaperwil",
+    "sort_order": 21,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "5a697797-d09c-4588-81e0-58884710db03",
+    "section": "perwakilan",
+    "jabatan": "Jawa Barat",
+    "nama": "-",
+    "keterangan": "Kaperwil",
+    "sort_order": 22,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "5712da9a-1bd4-4ff5-9a1e-917e39c401b7",
+    "section": "perwakilan",
+    "jabatan": "Banten",
+    "nama": "-",
+    "keterangan": "Kaperwil",
+    "sort_order": 23,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "0879f882-45fb-4308-857f-522b4681f852",
+    "section": "perwakilan",
+    "jabatan": "Palembang",
+    "nama": "-",
+    "keterangan": "Kaperwil",
+    "sort_order": 25,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "267d6ebe-7d5a-443d-9140-6443266192e8",
+    "section": "perwakilan",
+    "jabatan": "Kab. Muara Enim (Sumsel)",
+    "nama": "Febriansyah",
+    "keterangan": "Kabiro",
+    "sort_order": 26,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "ef5748e3-c13c-4e93-bfa8-9ba911405477",
+    "section": "perwakilan",
+    "jabatan": "Kab. OKU Selatan",
+    "nama": "-",
+    "keterangan": "Kabiro",
+    "sort_order": 27,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "dda95af9-700a-4129-9d47-b8b0da6730f4",
+    "section": "perwakilan",
+    "jabatan": "Kab. OKU Timur (Sumsel)",
+    "nama": "-",
+    "keterangan": "Kabiro",
+    "sort_order": 28,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "799cef1f-dc2e-4fae-a5c7-684a20588645",
+    "section": "perwakilan",
+    "jabatan": "Kab./Kota OKI (Sumsel)",
+    "nama": "Hamadi, S.E.",
+    "keterangan": "Kabiro",
+    "sort_order": 29,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "15a06d66-508f-4783-85e0-01d051ea7ff0",
+    "section": "perwakilan",
+    "jabatan": "Bengkulu",
+    "nama": "-",
+    "keterangan": "Kaperwil",
+    "sort_order": 30,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "13a866c1-d12f-44ad-9051-9d6396c59a7f",
+    "section": "perwakilan",
+    "jabatan": "Sumatera Utara",
+    "nama": "-",
+    "keterangan": "Kaperwil",
+    "sort_order": 31,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "bac7ae12-88e1-4346-9c3d-c19f00782965",
+    "section": "perwakilan",
+    "jabatan": "Padang Sidempuan",
+    "nama": "-",
+    "keterangan": "Perwakilan Biro",
+    "sort_order": 33,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "bdcf2f24-d7d5-40cf-8177-f6f6fd36855c",
+    "section": "perwakilan",
+    "jabatan": "Padang Lawas Utara",
+    "nama": "-",
+    "keterangan": "Perwakilan",
+    "sort_order": 34,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "14ab1fd7-d21d-487c-86d7-9f47e7f97e14",
+    "section": "perwakilan",
+    "jabatan": "Labuhan Batu",
+    "nama": "-",
+    "keterangan": "Kabiro",
+    "sort_order": 35,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "e9c21026-0fef-4e4c-90de-09c48a2a143c",
+    "section": "perwakilan",
+    "jabatan": "Binjai",
+    "nama": "-",
+    "keterangan": "Perwakilan Biro",
+    "sort_order": 36,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "6c4eaaa3-bdab-45b1-8c22-5d9ebec33333",
+    "section": "perwakilan",
+    "jabatan": "Langkat (Sumut)",
+    "nama": "-",
+    "keterangan": "Perwakilan",
+    "sort_order": 37,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "44de2ce5-2b39-4c39-a293-3b9502a8bf69",
+    "section": "perwakilan",
+    "jabatan": "Kabupaten Berau",
+    "nama": "Hendra Sitorus",
+    "keterangan": "Kabiro",
+    "sort_order": 39,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "fe1a5850-6861-4e02-8a23-e5a87b2bc238",
+    "section": "perwakilan",
+    "jabatan": "Tapanuli Selatan",
+    "nama": "-",
+    "keterangan": "Kabiro",
+    "sort_order": 40,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "5aae9b10-0524-4edd-9bb4-b4d01a920f2c",
+    "section": "perwakilan",
+    "jabatan": "Provinsi Jambi",
+    "nama": "-",
+    "keterangan": "Kaperwil",
+    "sort_order": 41,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "8801a006-6a2d-4f16-8e7c-570df640ed93",
+    "section": "perwakilan",
+    "jabatan": "Kab. Tanjung Jabung Timur (Jambi)",
+    "nama": "-",
+    "keterangan": "Kabiro",
+    "sort_order": 42,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "2e1cdef7-7efc-4547-aeea-5c02227ce704",
+    "section": "perwakilan",
+    "jabatan": "Provinsi Sumatera Barat",
+    "nama": "-",
+    "keterangan": "Kaperwil",
+    "sort_order": 43,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "7e529c53-1bb9-4ba1-b0e3-4258f8184c39",
+    "section": "perwakilan",
+    "jabatan": "Nusa Tenggara Timur",
+    "nama": "Raphael Fahik",
+    "keterangan": "Kaperwil",
+    "sort_order": 44,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "4e01e3dc-1c0e-4229-a830-8a5258223e0d",
+    "section": "perwakilan",
+    "jabatan": "Riau",
+    "nama": "-",
+    "keterangan": "Perwakilan Biro",
+    "sort_order": 45,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "a7f8ea9b-4c19-463d-a120-29a17c2ed9d8",
+    "section": "perwakilan",
+    "jabatan": "Bandung (Jawa Barat)",
+    "nama": "Deni Erwansyah",
+    "keterangan": "Kaperwil",
+    "sort_order": 46,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "91a7579c-3641-4ef6-9f14-217308c25b52",
+    "section": "perwakilan",
+    "jabatan": "Provinsi Sulawesi Tengah",
+    "nama": "contoh",
+    "keterangan": "Kaperwil",
+    "sort_order": 47,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "0ca43ab2-daaa-427c-a927-d6556fa9e88e",
+    "section": "perwakilan",
+    "jabatan": "Deli Serdang",
+    "nama": "-",
+    "keterangan": "{\"pos\":\"Kabiro\",\"kabiro\":\"Sari\",\"wartawan\":\"\"}",
+    "sort_order": 32,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "b60781fa-9029-4892-9c1e-13ff6b46eecd",
+    "section": "perwakilan",
+    "jabatan": "Tabasel",
+    "nama": "-",
+    "keterangan": "{\"pos\":\"Kaperwil\",\"kabiro\":\"-\",\"wartawan\":\"Alpansyah. (eryashari\"}",
+    "sort_order": 24,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "b23cb11a-9504-4d60-a6d2-ab3ec82d14b6",
+    "section": "perwakilan",
+    "jabatan": "Mandailing Natal (Sumut)",
+    "nama": "Syamsuddin NST",
+    "keterangan": "{\"pos\":\"Kabiro\",\"kabiro\":\"\",\"wartawan\":\"RAHMAT KURNIA LUBIS\"}",
+    "sort_order": 38,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "a2afb3bf-eb0a-4a74-b631-9b7db91e0eca",
+    "section": "pusat",
+    "jabatan": "Redaktur Eksekutif",
+    "nama": "Putra Santoso.",
+    "keterangan": "",
+    "sort_order": 6,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  },
+  {
+    "id": "a89fb135-4cbc-40f8-be61-2c9d25b5bb52",
+    "section": "pusat",
+    "jabatan": "Wakil Pimpinan Redaksi",
+    "nama": "Susanto",
+    "keterangan": "",
+    "sort_order": 8,
+    "created_at": "2026-11-29T20:11:40.494785+00:00"
+  }
+]

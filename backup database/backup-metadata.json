@@ -1,0 +1,18 @@
+{
+  "backed_up_at": "2026-12-03T13:42:40.142Z",
+  "supabase_url": "https://blwxetaqqscreqgeuhjs.supabase.co",
+  "tables": {
+    "articles": {
+      "status": 200,
+      "count": 12
+    },
+    "redaksi": {
+      "status": 200,
+      "count": 43
+    },
+    "site_settings": {
+      "status": 404,
+      "count": 0
+    }
+  }
+}

@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Redaksi — Media Info Publik</title>
-  <link rel="icon" type="image/jpeg" href="/assets/logo-mip.jpg?v=2" />
-  <link rel="shortcut icon" type="image/jpeg" href="/assets/logo-mip.jpg?v=2" />
+  <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
+  <link rel="icon" type="image/png" href="/favicon-48x48.png?v=3" sizes="48x48" />
+  <link rel="shortcut icon" href="/favicon.ico?v=3" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <script src="/assets/supabase-config.js?v=2"></script>
   <style>
@@ -626,6 +627,10 @@
       object-fit: cover;
       display: block;
     }
+    #top-ads-admin-grid .top-ad-admin-thumb img {
+      object-fit: contain;
+      padding: 2px;
+    }
     .top-ad-admin-actions {
       display: flex;
       gap: 4px;
@@ -747,11 +752,6 @@
               <option value="kabar-daerah">Kabar Daerah</option>
               <option value="nasional">Nasional</option>
               <option value="internasional">Internasional</option>
-              <option value="hukum">Hukum</option>
-              <option value="olahraga">Olahraga</option>
-              <option value="pendidikan">Pendidikan</option>
-              <option value="ekonomi">Ekonomi</option>
-              <option value="opini">Opini</option>
             </select>
           </div>
           <div id="articles-list" class="articles-scroll">Memuat data...</div>
@@ -1037,11 +1037,6 @@
       var CATEGORY_KEYWORDS = {
         'kabar-daerah': ['kabupaten', 'kota', 'kecamatan', 'desa', 'kelurahan', 'camat', 'bupati', 'walikota', 'wali kota', 'gubernur', 'pemkab', 'pemkot', 'pemprov', 'daerah', 'sumut', 'sumsel', 'lampung', 'jabar', 'jatim', 'jateng', 'banten', 'riau', 'jambi', 'bengkulu', 'kaltim', 'berau', 'ntt', 'sulteng', 'tabagsel', 'tapanuli', 'mandailing', 'deli serdang', 'binjai', 'langkat', 'labuhan batu', 'padang', 'palembang', 'bandung', 'way kanan', 'pringsewu', 'tanggamus', 'pesawaran', 'mesuji', 'muara enim', 'medan', 'bandar lampung'],
         'internasional': ['internasional', 'dunia', 'luar negeri', 'pbb', 'asean', 'amerika', 'china', 'tiongkok', 'rusia', 'ukraina', 'palestina', 'israel', 'gaza', 'eropa', 'jepang', 'korea', 'malaysia', 'singapura', 'australia', 'timur tengah', 'duta besar', 'kedubes'],
-        'hukum': ['hukum', 'polisi', 'polres', 'polda', 'polsek', 'kapolres', 'kapolda', 'tni', 'kejaksaan', 'kejari', 'kejati', 'kpk', 'pengadilan', 'hakim', 'jaksa', 'pidana', 'kriminal', 'tersangka', 'terdakwa', 'ditangkap', 'narkoba', 'berantas narkoba', 'sabu', 'ganja', 'korupsi', 'suap', 'pencurian', 'pembunuhan', 'penganiayaan', 'undang-undang', 'kuasa hukum', 'pengacara', 'advokat', 'bnn'],
-        'olahraga': ['olahraga', 'sepak bola', 'sepakbola', 'timnas', 'liga', 'pssi', 'fifa', 'badminton', 'bulutangkis', 'basket', 'voli', 'futsal', 'atlet', 'pertandingan', 'turnamen', 'juara', 'medali', 'stadion', 'pelatih', 'sea games', 'olimpiade', 'motogp'],
-        'pendidikan': ['pendidikan', 'sekolah', 'sdn', 'smp', 'sma', 'smk', 'madrasah', 'guru', 'kepala sekolah', 'siswa', 'murid', 'pelajar', 'mahasiswa', 'kampus', 'universitas', 'rektor', 'dosen', 'kuliah', 'beasiswa', 'kurikulum', 'disdik', 'kemendikbud', 'pesantren'],
-        'ekonomi': ['ekonomi', 'bisnis', 'keuangan', 'rupiah', 'inflasi', 'harga', 'sembako', 'pasar', 'umkm', 'investasi', 'saham', 'bank', 'ojk', 'pajak', 'apbn', 'apbd', 'ekspor', 'impor', 'industri', 'perdagangan', 'pertanian', 'sawit', 'tambang', 'energi', 'bbm'],
-        'opini': ['opini', 'tajuk', 'editorial', 'kolom', 'sudut pandang', 'refleksi', 'catatan redaksi', 'pendapat'],
         'nasional': ['nasional', 'indonesia', 'presiden', 'wapres', 'dpr', 'mpr', 'dpd', 'menteri', 'kementerian', 'jakarta', 'ikn', 'nusantara', 'pemerintah pusat', 'knpi']
       };
 
@@ -1064,18 +1059,16 @@
         var picked = scores.filter(function (s, idx) {
           return idx === 0 || (idx < 3 && s.score >= Math.max(2, Math.floor(topScore * 0.5)));
         }).map(function (s) { return s.slug; });
+        if (picked.indexOf('kabar-daerah') !== -1 && picked.indexOf('nasional') === -1) {
+          picked.push('nasional');
+        }
         return picked;
       }
 
       var CATEGORY_NAMES = {
         'kabar-daerah': 'Kabar Daerah',
         'nasional': 'Nasional',
-        'internasional': 'Internasional',
-        'hukum': 'Hukum',
-        'olahraga': 'Olahraga',
-        'pendidikan': 'Pendidikan',
-        'ekonomi': 'Ekonomi',
-        'opini': 'Opini'
+        'internasional': 'Internasional'
       };
 
       function getAutoCategories(title, content) {
@@ -1530,6 +1523,43 @@
         renderHeadlineSlotsGrid();
       }
 
+      async function syncRemovedCategoriesInDb(rows) {
+        if (!Array.isArray(rows) || rows.length === 0) return false;
+        var ALLOWED = { 'kabar-daerah': 'Kabar Daerah', 'nasional': 'Nasional', 'internasional': 'Internasional' };
+        var updatedAny = false;
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var origSlugs = Array.isArray(r.category_slugs) && r.category_slugs.length > 0
+            ? r.category_slugs.slice()
+            : [r.category_slug || 'nasional'];
+          var hasRemoved = origSlugs.some(function (s) { return !ALLOWED[s]; }) || !ALLOWED[r.category_slug];
+          var hasKd = origSlugs.indexOf('kabar-daerah') !== -1;
+          var hasNas = origSlugs.indexOf('nasional') !== -1;
+          if (!hasRemoved && !(hasKd && !hasNas)) continue;
+
+          var cleanSlugs = [];
+          origSlugs.forEach(function (s) {
+            if (ALLOWED[s] && cleanSlugs.indexOf(s) === -1) cleanSlugs.push(s);
+          });
+          if (cleanSlugs.length === 0) cleanSlugs.push('nasional');
+          if (cleanSlugs.indexOf('kabar-daerah') !== -1 && cleanSlugs.indexOf('nasional') === -1) {
+            cleanSlugs.push('nasional');
+          }
+          var cleanCats = cleanSlugs.map(function (s) { return { name: ALLOWED[s], slug: s }; });
+          var up = await client.from('articles').update({
+            category: cleanCats[0].name,
+            category_slug: cleanCats[0].slug,
+            categories: cleanCats,
+            category_slugs: cleanSlugs
+          }).eq('id', r.id).select();
+          if (!up.error && up.data && up.data.length > 0) {
+            rows[i] = up.data[0];
+            updatedAny = true;
+          }
+        }
+        return updatedAny;
+      }
+
       async function loadArticles() {
         var listEl = document.getElementById('articles-list');
         var res = await client.from('articles').select('*').order('created_at', { ascending: false });
@@ -1538,6 +1568,7 @@
           return;
         }
         allArticles = res.data || [];
+        await syncRemovedCategoriesInDb(allArticles);
         renderArticlesList();
         populateHeadlineSelect();
       }
@@ -2366,8 +2397,9 @@
             var cExt = (pendingCertFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
             var certPath = 'branding/sertifikat-' + Date.now() + '.' + cExt;
             var upCert = await client.storage.from('article-images').upload(certPath, pendingCertFile, {
+              contentType: pendingCertFile.type || 'image/jpeg',
               cacheControl: '3600',
-              upsert: true
+              upsert: false
             });
             if (upCert.error) {
               if (saveSettingsBtn) {
@@ -2387,8 +2419,9 @@
               var tExt = (tFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
               var tPath = 'promo/top-ad-' + (ti + 1) + '-' + Date.now() + '.' + tExt;
               var upTop = await client.storage.from('article-images').upload(tPath, tFile, {
+                contentType: tFile.type || 'image/jpeg',
                 cacheControl: '3600',
-                upsert: true
+                upsert: false
               });
               if (upTop.error) {
                 if (saveSettingsBtn) {

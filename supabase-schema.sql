@@ -199,3 +199,49 @@ create policy "Authenticated users can update site settings"
 insert into public.site_settings (id)
 values ('default')
 on conflict (id) do nothing;
+
+-- Pembersihan kategori yang dihapus (opini, hukum, olahraga, pendidikan, ekonomi)
+-- serta memastikan artikel berkategori kabar-daerah juga memiliki nasional
+update public.articles
+set
+  category_slugs = (
+    select coalesce(
+      nullif(array_agg(distinct s), '{}'),
+      array['nasional']::text[]
+    )
+    from unnest(
+      case
+        when 'kabar-daerah' = any(category_slugs) and not ('nasional' = any(category_slugs))
+          then array_append(category_slugs, 'nasional')
+        else category_slugs
+      end
+    ) as s
+    where s in ('kabar-daerah', 'nasional', 'internasional')
+  )
+where not (category_slugs <@ array['kabar-daerah', 'nasional', 'internasional']::text[])
+   or ('kabar-daerah' = any(category_slugs) and not ('nasional' = any(category_slugs)));
+
+update public.articles
+set
+  category_slug = coalesce(category_slugs[1], 'nasional'),
+  category = case coalesce(category_slugs[1], 'nasional')
+    when 'kabar-daerah' then 'Kabar Daerah'
+    when 'internasional' then 'Internasional'
+    else 'Nasional'
+  end,
+  categories = (
+    select jsonb_agg(
+      jsonb_build_object(
+        'name', case s
+          when 'kabar-daerah' then 'Kabar Daerah'
+          when 'internasional' then 'Internasional'
+          else 'Nasional'
+        end,
+        'slug', s
+      )
+    )
+    from unnest(category_slugs) as s
+  )
+where category_slug not in ('kabar-daerah', 'nasional', 'internasional')
+   or not (category_slugs <@ array['kabar-daerah', 'nasional', 'internasional']::text[])
+   or ('kabar-daerah' = any(category_slugs) and not ('nasional' = any(category_slugs)));
