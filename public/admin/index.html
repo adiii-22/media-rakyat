@@ -675,10 +675,24 @@
       <div class="grid-2">
         <div id="site-settings-card" class="card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-            <h2 style="margin:0;">Sertifikat &amp; Iklan</h2>
+            <h2 style="margin:0;">Logo, Sertifikat &amp; Iklan</h2>
           </div>
           <form id="site-settings-form">
             <div class="settings-grid">
+              <div class="settings-field">
+                <label>Logo Media</label>
+                <div class="top-ad-admin-item" style="max-width:200px;">
+                  <div class="top-ad-admin-thumb">
+                    <img id="set-logo-preview" src="/assets/logo-mip.jpg?v=2" alt="Preview Logo" style="object-fit:contain;padding:4px;" />
+                  </div>
+                  <div class="top-ad-admin-actions">
+                    <button type="button" id="set-logo-upload-btn" class="btn btn-ghost btn-sm">Ganti</button>
+                    <button type="button" id="set-logo-clear-btn" class="btn btn-ghost btn-sm">Reset</button>
+                    <input id="set-logo-file" type="file" accept="image/*" style="display:none;" />
+                  </div>
+                </div>
+              </div>
+
               <div class="settings-field">
                 <label>Sertifikat Media</label>
                 <div class="top-ad-admin-item" style="max-width:200px;">
@@ -2031,13 +2045,17 @@
         });
       }
 
-      // === Pengaturan Sertifikat & Iklan ===
+      // === Pengaturan Logo, Sertifikat & Iklan ===
       var DEFAULT_SITE_SETTINGS = {
+        logo_url: '/assets/logo-mip.jpg?v=2',
         certificate_image: '',
         promo_ad_image: '',
         top_ads: []
       };
-      var SITE_SETTINGS_SELECT = 'certificate_image,promo_ad_image,top_ads';
+      var SITE_SETTINGS_SELECT = 'logo_url,certificate_image,promo_ad_image,top_ads';
+      var pendingLogoFile = null;
+      var pendingLogoDataUrl = '';
+      var currentLogoUrl = DEFAULT_SITE_SETTINGS.logo_url;
       var pendingCertFile = null;
       var pendingCertDataUrl = '';
       var currentCertUrl = '';
@@ -2048,6 +2066,10 @@
 
       var topAdsAdminGrid = document.getElementById('top-ads-admin-grid');
       var setForm = document.getElementById('site-settings-form');
+      var setLogoFileInput = document.getElementById('set-logo-file');
+      var setLogoUploadBtn = document.getElementById('set-logo-upload-btn');
+      var setLogoClearBtn = document.getElementById('set-logo-clear-btn');
+      var setLogoPreview = document.getElementById('set-logo-preview');
       var setCertFileInput = document.getElementById('set-cert-file');
       var setCertUploadBtn = document.getElementById('set-cert-upload-btn');
       var setCertClearBtn = document.getElementById('set-cert-clear-btn');
@@ -2061,6 +2083,13 @@
         setStatusBox.textContent = msg;
         setStatusBox.className = 'alert ' + (type || 'info');
         setStatusBox.classList.remove('hidden');
+      }
+
+      function updateLogoPreview() {
+        var logoSrc = pendingLogoDataUrl || currentLogoUrl || DEFAULT_SITE_SETTINGS.logo_url;
+        if (setLogoPreview) setLogoPreview.src = logoSrc;
+        var headerBrandImg = document.querySelector('header .brand img');
+        if (headerBrandImg && currentLogoUrl) headerBrandImg.src = currentLogoUrl;
       }
 
       function updateCertPreview() {
@@ -2161,6 +2190,9 @@
       function fillSettingsForm(s) {
         var merged = Object.assign({}, DEFAULT_SITE_SETTINGS, s || {});
         currentSiteSettings = merged;
+        currentLogoUrl = (merged.logo_url || '').trim() || DEFAULT_SITE_SETTINGS.logo_url;
+        pendingLogoFile = null;
+        pendingLogoDataUrl = '';
         currentCertUrl = (merged.certificate_image || '').trim();
         pendingCertFile = null;
         pendingCertDataUrl = '';
@@ -2172,6 +2204,7 @@
         pendingTopAdFiles = new Array(10).fill(null);
         pendingTopAdDataUrls = new Array(10).fill('');
         renderTopAdsAdminGrid();
+        updateLogoPreview();
         updateCertPreview();
       }
 
@@ -2199,6 +2232,39 @@
             fillSettingsForm(row);
           }
         } catch (e) {}
+      }
+
+      if (setLogoUploadBtn && setLogoFileInput) {
+        setLogoUploadBtn.addEventListener('click', function () {
+          setLogoFileInput.click();
+        });
+        setLogoFileInput.addEventListener('change', function () {
+          var f = setLogoFileInput.files && setLogoFileInput.files[0];
+          if (!f) return;
+          var err = validatePhoto(f);
+          if (err) {
+            showSettingsStatus(err, 'error');
+            setLogoFileInput.value = '';
+            return;
+          }
+          pendingLogoFile = f;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            pendingLogoDataUrl = ev.target.result || '';
+            updateLogoPreview();
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+
+      if (setLogoClearBtn) {
+        setLogoClearBtn.addEventListener('click', function () {
+          pendingLogoFile = null;
+          pendingLogoDataUrl = '';
+          currentLogoUrl = DEFAULT_SITE_SETTINGS.logo_url;
+          if (setLogoFileInput) setLogoFileInput.value = '';
+          updateLogoPreview();
+        });
       }
 
       if (setCertUploadBtn && setCertFileInput) {
@@ -2241,6 +2307,26 @@
           if (saveSettingsBtn) {
             saveSettingsBtn.disabled = true;
             saveSettingsBtn.textContent = 'Menyimpan...';
+          }
+
+          var finalLogoUrl = currentLogoUrl || DEFAULT_SITE_SETTINGS.logo_url;
+          if (pendingLogoFile) {
+            var lExt = (pendingLogoFile.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+            var logoPath = 'branding/logo-' + Date.now() + '.' + lExt;
+            var upLogo = await client.storage.from('article-images').upload(logoPath, pendingLogoFile, {
+              contentType: pendingLogoFile.type || 'image/png',
+              cacheControl: '3600',
+              upsert: false
+            });
+            if (upLogo.error) {
+              if (saveSettingsBtn) {
+                saveSettingsBtn.disabled = false;
+                saveSettingsBtn.textContent = 'Simpan Sertifikat & Iklan';
+              }
+              return showSettingsStatus('Gagal upload logo: ' + upLogo.error.message, 'error');
+            }
+            var pubLogo = client.storage.from('article-images').getPublicUrl(logoPath);
+            finalLogoUrl = pubLogo.data.publicUrl;
           }
 
           var finalCertUrl = currentCertUrl || '';
@@ -2287,6 +2373,7 @@
           }
 
           var payload = Object.assign({}, DEFAULT_SITE_SETTINGS, currentSiteSettings, {
+            logo_url: finalLogoUrl,
             certificate_image: finalCertUrl,
             promo_ad_image: '',
             top_ads: finalTopAds

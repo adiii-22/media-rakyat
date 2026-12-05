@@ -2880,6 +2880,12 @@ body.custom-background { background-color: #780000; }
   function applySiteSettings(s) {
     if (!s || typeof s !== 'object') return;
     window.__SR_SITE_SETTINGS = s;
+    var logoUrl = typeof s.logo_url === 'string' ? s.logo_url.trim() : '';
+    if (logoUrl) {
+      document.querySelectorAll('.sr-top-logo img, .sr-footer-logo img').forEach(function (img) {
+        img.src = logoUrl;
+      });
+    }
     var topSec = document.getElementById('sr-top-ads-placeholder');
     var topGrid = document.getElementById('sr-top-ads-grid');
     if (topSec && topGrid) {
@@ -2913,7 +2919,7 @@ body.custom-background { background-color: #780000; }
       var settingsClient = window.supabase.createClient(sbUrl, sbKey);
       settingsClient
         .from('site_settings')
-        .select('certificate_image,promo_ad_image,top_ads')
+        .select('logo_url,certificate_image,promo_ad_image,top_ads')
         .eq('id', 'default')
         .limit(1)
         .then(function (res) {
